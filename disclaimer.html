@@ -6,24 +6,101 @@
   <title>Disclaimer — LinkZoo</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <style>
-    body { background: #090b0f; color: #f3f5f8; font-family: system-ui, sans-serif; padding: 32px 16px; line-height: 1.7; }
-    .wrap { max-width: 720px; margin: 0 auto; background: #11151d; border: 1px solid #232a38; border-radius: 16px; padding: 26px 22px; }
-    h1 { font-size: 1.45rem; margin-bottom: 12px; }
-    p { color: #94a0b2; font-size: 0.94rem; margin-bottom: 14px; }
+    :root {
+      --bg: #090b0f;
+      --panel: #11151d;
+      --border: #232a38;
+      --text: #f3f5f8;
+      --muted: #94a0b2;
+      --soft: #c5cedb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #131824 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 28px 16px 56px;
+      line-height: 1.75;
+    }
+    .article {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; display: block; }
+    .tag {
+      font-size: 0.75rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; }
+    h1 { font-size: 1.7rem; line-height: 1.28; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .lead { font-size: 1rem; color: var(--soft); margin-bottom: 22px; }
+    h2 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--text); }
+    p { color: var(--muted); font-size: 0.95rem; margin-bottom: 14px; }
+    ul { margin: 8px 0 18px 20px; color: var(--muted); font-size: 0.95rem; }
+    li { margin-bottom: 7px; }
+    .footer-cta {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
     .pill-btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: #ffffff; color: #090b0f; text-decoration: none;
-      font-size: 0.86rem; font-weight: 700; padding: 9px 18px; border-radius: 999px;
-      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      color: #090b0f;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
     }
     .pill-btn:hover { opacity: 0.92; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <article class="article">
+    <div class="top-bar">
+      <div class="brand">
+        <img src="/favicon.svg" alt="LinkZoo" />
+        <span>LinkZoo</span>
+      </div>
+      <span class="tag">Disclaimer</span>
+    </div>
+
+    <div class="meta">Notice • linkzoo.ownowl.app</div>
     <h1>Disclaimer</h1>
-    <p>All trademarks, movie posters, app icons, and external links belong to their respective owners. LinkZoo acts strictly as an index and does not store any copyrighted files.</p>
-    <a class="pill-btn" href="/">Back to LinkZoo</a>
-  </div>
+    <p class="lead">LinkZoo operates strictly as a link index and does not host or distribute files directly.</p>
+
+    <h2>Ownership &amp; Third-Party Content</h2>
+    <p>All movie titles, posters, software names, app icons, and external platforms belong to their respective owners and creators.</p>
+
+    <h2>User Responsibility</h2>
+    <ul>
+      <li>LinkZoo does not store video files or APK packages on its own servers.</li>
+      <li>Always review source pages and permissions before downloading or opening external content.</li>
+    </ul>
+
+    <div class="footer-cta">
+      <a class="pill-btn" href="/">Back to LinkZoo</a>
+    </div>
+  </article>
 </body>
 </html>

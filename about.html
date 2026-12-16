@@ -10,16 +10,21 @@
     .wrap { max-width: 720px; margin: 0 auto; background: #11151d; border: 1px solid #232a38; border-radius: 16px; padding: 26px 22px; }
     h1 { font-size: 1.45rem; margin-bottom: 12px; }
     p { color: #94a0b2; font-size: 0.94rem; margin-bottom: 14px; }
-    a { color: #ffffff; text-decoration: none; font-size: 0.9rem; }
-    a:hover { text-decoration: underline; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #ffffff; color: #090b0f; text-decoration: none;
+      font-size: 0.86rem; font-weight: 700; padding: 9px 18px; border-radius: 999px;
+      margin-top: 6px;
+    }
+    .pill-btn:hover { opacity: 0.92; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>About LinkZoo</h1>
     <p>LinkZoo is a fast, clutter-free link hub organizing selected movies, series, and Android APKs in dedicated sections.</p>
-    <p>Visit <a href="/movies">MovieLink</a> for movies and series, or <a href="/apks">APK Link</a> for Android packages.</p>
-    <a href="/">&larr; Back to LinkZoo Home</a>
+    <p>Explore featured picks and tools directly from the main hub whenever you need them.</p>
+    <a class="pill-btn" href="/">Back to LinkZoo</a>
   </div>
 </body>
 </html>

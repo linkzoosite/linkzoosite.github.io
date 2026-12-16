@@ -4,12 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Terms of Use — LinkZoo</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <style>
     body { background: #090b0f; color: #f3f5f8; font-family: system-ui, sans-serif; padding: 32px 16px; line-height: 1.7; }
     .wrap { max-width: 720px; margin: 0 auto; background: #11151d; border: 1px solid #232a38; border-radius: 16px; padding: 26px 22px; }
     h1 { font-size: 1.45rem; margin-bottom: 12px; }
     p { color: #94a0b2; font-size: 0.94rem; margin-bottom: 14px; }
-    a { color: #ffffff; text-decoration: none; font-size: 0.9rem; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #ffffff; color: #090b0f; text-decoration: none;
+      font-size: 0.86rem; font-weight: 700; padding: 9px 18px; border-radius: 999px;
+      margin-top: 6px;
+    }
+    .pill-btn:hover { opacity: 0.92; }
   </style>
 </head>
 <body>
@@ -17,7 +24,7 @@
     <h1>Terms of Use</h1>
     <p>By accessing LinkZoo, you agree to use the directory for informational and personal navigation purposes only.</p>
     <p>LinkZoo does not host any media files or APK binaries on its servers; all links point to publicly accessible external sources.</p>
-    <a href="/">&larr; Back to LinkZoo Home</a>
+    <a class="pill-btn" href="/">Back to LinkZoo</a>
   </div>
 </body>
 </html>

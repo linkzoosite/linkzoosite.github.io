@@ -140,7 +140,7 @@
 
     .movie-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 16px;
     }
 
@@ -160,9 +160,9 @@
       background: var(--panel-hover);
     }
 
-    .thumb {
+    .poster {
       width: 100%;
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 2 / 3;
       object-fit: cover;
       background: #181e2a;
       display: block;
@@ -178,7 +178,7 @@
     }
 
     .movie-title {
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 600;
       margin-bottom: 3px;
     }
@@ -203,6 +203,74 @@
     }
 
     .watch-btn:hover {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .apk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .apk-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .apk-card:hover {
+      transform: translateY(-2px);
+      border-color: #3d475c;
+      background: var(--panel-hover);
+    }
+
+    .apk-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #181e2a;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .apk-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .apk-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .apk-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .apk-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .apk-btn:hover {
       background: var(--accent);
       color: var(--bg);
       border-color: var(--accent);
@@ -276,45 +344,45 @@
         <span class="section-note">4 Featured Picks</span>
       </div>
       <div class="movie-grid">
-        <article class="movie-card" data-search="hit movie 1 thumbnail watch">
-          <img class="thumb" src="https://placehold.co/640x400/141822/e5e7eb?text=Hit+Movie+1" alt="Hit Movie 1" loading="lazy" />
+        <article class="movie-card" data-search="bad day 2026 hindi english web-dl">
+          <img class="poster" src="https://i.ibb.co.com/LzyqhFTx/poster-ing5ce2233331dd43.jpg" alt="Bad Day (2026)" loading="lazy" />
           <div class="movie-body">
             <div>
-              <h3 class="movie-title">Hit Movie Title 01</h3>
-              <p class="movie-meta">HD • Featured Pick</p>
+              <h3 class="movie-title">Bad Day (2026)</h3>
+              <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
             </div>
-            <a class="watch-btn" href="https://example.com/watch-movie-1" target="_blank" rel="noopener noreferrer">Watch Now</a>
+            <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_xj6kbs5cqgttfqjih4zssm6fjy" target="_blank" rel="noopener noreferrer">Watch Now</a>
           </div>
         </article>
 
-        <article class="movie-card" data-search="hit movie 2 thumbnail watch">
-          <img class="thumb" src="https://placehold.co/640x400/141822/e5e7eb?text=Hit+Movie+2" alt="Hit Movie 2" loading="lazy" />
+        <article class="movie-card" data-search="the man with the bag 2026 hindi english web-dl">
+          <img class="poster" src="https://i.ibb.co.com/7ddwv7KP/poster-ingf2abe325a68c0c.jpg" alt="The Man with the Bag (2026)" loading="lazy" />
           <div class="movie-body">
             <div>
-              <h3 class="movie-title">Hit Movie Title 02</h3>
-              <p class="movie-meta">HD • Featured Pick</p>
+              <h3 class="movie-title">The Man with the Bag (2026)</h3>
+              <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
             </div>
-            <a class="watch-btn" href="https://example.com/watch-movie-2" target="_blank" rel="noopener noreferrer">Watch Now</a>
+            <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_afwcofxnrz544nylhsybflt6aa" target="_blank" rel="noopener noreferrer">Watch Now</a>
           </div>
         </article>
 
-        <article class="movie-card" data-search="hit movie 3 thumbnail watch">
-          <img class="thumb" src="https://placehold.co/640x400/141822/e5e7eb?text=Hit+Movie+3" alt="Hit Movie 3" loading="lazy" />
+        <article class="movie-card" data-search="hit movie 3 upcoming">
+          <img class="poster" src="https://placehold.co/400x600/141822/e5e7eb?text=Movie+03" alt="Hit Movie 03" loading="lazy" />
           <div class="movie-body">
             <div>
               <h3 class="movie-title">Hit Movie Title 03</h3>
-              <p class="movie-meta">HD • Featured Pick</p>
+              <p class="movie-meta">Coming Soon</p>
             </div>
             <a class="watch-btn" href="https://example.com/watch-movie-3" target="_blank" rel="noopener noreferrer">Watch Now</a>
           </div>
         </article>
 
-        <article class="movie-card" data-search="hit movie 4 thumbnail watch">
-          <img class="thumb" src="https://placehold.co/640x400/141822/e5e7eb?text=Hit+Movie+4" alt="Hit Movie 4" loading="lazy" />
+        <article class="movie-card" data-search="hit movie 4 upcoming">
+          <img class="poster" src="https://placehold.co/400x600/141822/e5e7eb?text=Movie+04" alt="Hit Movie 04" loading="lazy" />
           <div class="movie-body">
             <div>
               <h3 class="movie-title">Hit Movie Title 04</h3>
-              <p class="movie-meta">HD • Featured Pick</p>
+              <p class="movie-meta">Coming Soon</p>
             </div>
             <a class="watch-btn" href="https://example.com/watch-movie-4" target="_blank" rel="noopener noreferrer">Watch Now</a>
           </div>
@@ -327,15 +395,24 @@
         <h2 class="section-title">APKs</h2>
         <span class="section-note">Android Packages</span>
       </div>
-      <div class="item-grid">
-        <a class="item-card" data-search="apk utility android" href="https://example.com/apk-1" target="_blank" rel="noopener noreferrer">
-          <div class="item-title">Sample Android APK 01</div>
-          <div class="item-meta">APK • Direct Link</div>
-        </a>
-        <a class="item-card" data-search="apk tool android" href="https://example.com/apk-2" target="_blank" rel="noopener noreferrer">
-          <div class="item-title">Sample Android APK 02</div>
-          <div class="item-meta">APK • Direct Link</div>
-        </a>
+      <div class="apk-grid">
+        <article class="apk-card" data-search="termux terminal emulator f-droid android apk">
+          <img class="apk-icon" src="https://i.ibb.co.com/WNjPdfxj/icon-7j-MZ7-XD80oeucm-GEa-Twkt-IRZex-Lt-GWv-Jf-Kd-VD6-Wu2-SI.png" alt="Termux Icon" loading="lazy" />
+          <div class="apk-info">
+            <h3 class="apk-title">Termux</h3>
+            <p class="apk-meta">Terminal Emulator • F-Droid</p>
+            <a class="apk-btn" href="https://f-droid.org/en/packages/com.termux/" target="_blank" rel="noopener noreferrer">Get APK</a>
+          </div>
+        </article>
+
+        <article class="apk-card" data-search="apk slot 2 android">
+          <img class="apk-icon" src="https://placehold.co/128x128/141822/e5e7eb?text=APK" alt="Next APK" loading="lazy" />
+          <div class="apk-info">
+            <h3 class="apk-title">Next Android App</h3>
+            <p class="apk-meta">Utility • Ready to Add</p>
+            <a class="apk-btn" href="https://example.com/apk-2" target="_blank" rel="noopener noreferrer">Get APK</a>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -372,7 +449,7 @@
       sections.forEach(sec => {
         const cat = sec.dataset.category;
         const catMatch = activeCategory === 'all' || activeCategory === cat;
-        const cards = sec.querySelectorAll('.movie-card, .item-card');
+        const cards = sec.querySelectorAll('.movie-card, .apk-card, .item-card');
         let anyVisible = false;
 
         cards.forEach(card => {

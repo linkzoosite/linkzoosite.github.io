@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinkZoo — APKs, Movies & Videos</title>
+  <title>LinkZoo — Movies, APKs & Videos</title>
   <style>
     :root {
-      --bg: #0c0e12;
-      --surface: #141820;
-      --surface-hover: #1b202b;
-      --border: #252b38;
-      --text: #eef1f6;
-      --muted: #98a2b3;
-      --accent: #e5e7eb;
+      --bg: #090b0f;
+      --panel: #11151d;
+      --panel-hover: #171c27;
+      --border: #232a38;
+      --text: #f3f5f8;
+      --muted: #94a0b2;
+      --accent: #ffffff;
+      --accent-soft: rgba(255, 255, 255, 0.08);
     }
 
     * {
@@ -22,152 +23,379 @@
     }
 
     body {
-      background: var(--bg);
+      background: radial-gradient(circle at top, #131824 0%, var(--bg) 58%);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-      padding: 28px 16px 56px;
+      min-height: 100vh;
+      padding: 24px 16px 64px;
     }
 
-    .container {
-      max-width: 780px;
+    .wrap {
+      max-width: 980px;
       margin: 0 auto;
     }
 
-    header {
-      margin-bottom: 28px;
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
     }
 
-    .brand {
-      font-size: 1.65rem;
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--bg);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-name {
+      font-size: 1.35rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
-    .subtitle {
+    .brand-sub {
+      font-size: 0.84rem;
       color: var(--muted);
-      font-size: 0.95rem;
-      margin-top: 4px;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 300px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: #48546d;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .tab {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tab.active,
+    .tab:hover {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
     }
 
     .section {
-      margin-bottom: 28px;
+      margin-bottom: 34px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
     }
 
     .section-title {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--accent);
-      margin-bottom: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .section-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .movie-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-2px);
+      border-color: #3d475c;
+      background: var(--panel-hover);
+    }
+
+    .thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: #181e2a;
+      display: block;
+    }
+
+    .movie-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
       justify-content: space-between;
     }
 
-    .grid {
+    .movie-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .movie-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .watch-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .watch-btn:hover {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .item-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 12px;
     }
 
-    .card {
+    .item-card {
       display: block;
       text-decoration: none;
       color: inherit;
-      background: var(--surface);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 14px 16px;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
 
-    .card:hover {
-      background: var(--surface-hover);
-      border-color: #3a4356;
-      transform: translateY(-1px);
+    .item-card:hover {
+      background: var(--panel-hover);
+      border-color: #3d475c;
     }
 
-    .card-title {
-      font-size: 0.98rem;
+    .item-title {
+      font-size: 0.94rem;
       font-weight: 600;
       margin-bottom: 4px;
     }
 
-    .card-meta {
-      font-size: 0.82rem;
+    .item-meta {
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
     footer {
-      margin-top: 36px;
+      margin-top: 40px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.82rem;
       text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">LinkZoo</div>
-      <div class="subtitle">Curated directory for APKs, movies, and videos.</div>
-    </header>
-
-    <section class="section">
-      <div class="section-title">
-        <span>APKs</span>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand-box">
+        <div class="logo">LZ</div>
+        <div>
+          <div class="brand-name">LinkZoo</div>
+          <div class="brand-sub">Curated hub for movies, APKs, and videos</div>
+        </div>
       </div>
-      <div class="grid">
-        <a class="card" href="https://example.com/apk-1" target="_blank" rel="noopener noreferrer">
-          <div class="card-title">Sample App One</div>
-          <div class="card-meta">v1.0 • Android APK</div>
+      <input id="searchBox" class="search-input" type="search" placeholder="Search title or tag..." />
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-filter="all">All</button>
+      <button class="tab" data-filter="movies">Movies</button>
+      <button class="tab" data-filter="apks">APKs</button>
+      <button class="tab" data-filter="videos">Videos</button>
+    </div>
+
+    <section class="section searchable" data-category="movies">
+      <div class="section-head">
+        <h2 class="section-title">Hit Movies</h2>
+        <span class="section-note">4 Featured Picks</span>
+      </div>
+      <div class="movie-grid">
+        <article class="movie-card" data-search="hit movie 1 thumbnail watch">
+          <img class="thumb" src="https://placehold.co/640x400/141822/e5e7eb?text=Hit+Movie+1" alt="Hit Movie 1" loading="lazy" />
+          <div class="movie-body">
+            <div>
+              <h3 class="movie-title">Hit Movie Title 01</h3>
+              <p class="movie-meta">HD • Featured Pick</p>
+            </div>
+            <a class="watch-btn" href="https://example.com/watch-movie-1" target="_blank" rel="noopener noreferrer">Watch Now</a>
+          </div>
+        </article>
+
+        <article class="movie-card" data-search="hit movie 2 thumbnail watch">
+          <img class="thumb" src="https://placehold.co/640x400/141822/e5e7eb?text=Hit+Movie+2" alt="Hit Movie 2" loading="lazy" />
+          <div class="movie-body">
+            <div>
+              <h3 class="movie-title">Hit Movie Title 02</h3>
+              <p class="movie-meta">HD • Featured Pick</p>
+            </div>
+            <a class="watch-btn" href="https://example.com/watch-movie-2" target="_blank" rel="noopener noreferrer">Watch Now</a>
+          </div>
+        </article>
+
+        <article class="movie-card" data-search="hit movie 3 thumbnail watch">
+          <img class="thumb" src="https://placehold.co/640x400/141822/e5e7eb?text=Hit+Movie+3" alt="Hit Movie 3" loading="lazy" />
+          <div class="movie-body">
+            <div>
+              <h3 class="movie-title">Hit Movie Title 03</h3>
+              <p class="movie-meta">HD • Featured Pick</p>
+            </div>
+            <a class="watch-btn" href="https://example.com/watch-movie-3" target="_blank" rel="noopener noreferrer">Watch Now</a>
+          </div>
+        </article>
+
+        <article class="movie-card" data-search="hit movie 4 thumbnail watch">
+          <img class="thumb" src="https://placehold.co/640x400/141822/e5e7eb?text=Hit+Movie+4" alt="Hit Movie 4" loading="lazy" />
+          <div class="movie-body">
+            <div>
+              <h3 class="movie-title">Hit Movie Title 04</h3>
+              <p class="movie-meta">HD • Featured Pick</p>
+            </div>
+            <a class="watch-btn" href="https://example.com/watch-movie-4" target="_blank" rel="noopener noreferrer">Watch Now</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section searchable" data-category="apks">
+      <div class="section-head">
+        <h2 class="section-title">APKs</h2>
+        <span class="section-note">Android Packages</span>
+      </div>
+      <div class="item-grid">
+        <a class="item-card" data-search="apk utility android" href="https://example.com/apk-1" target="_blank" rel="noopener noreferrer">
+          <div class="item-title">Sample Android APK 01</div>
+          <div class="item-meta">APK • Direct Link</div>
         </a>
-        <a class="card" href="https://example.com/apk-2" target="_blank" rel="noopener noreferrer">
-          <div class="card-title">Sample Utility Two</div>
-          <div class="card-meta">v2.4 • Android APK</div>
+        <a class="item-card" data-search="apk tool android" href="https://example.com/apk-2" target="_blank" rel="noopener noreferrer">
+          <div class="item-title">Sample Android APK 02</div>
+          <div class="item-meta">APK • Direct Link</div>
         </a>
       </div>
     </section>
 
-    <section class="section">
-      <div class="section-title">
-        <span>Movies</span>
+    <section class="section searchable" data-category="videos">
+      <div class="section-head">
+        <h2 class="section-title">Videos</h2>
+        <span class="section-note">Clips & Streams</span>
       </div>
-      <div class="grid">
-        <a class="card" href="https://example.com/movie-1" target="_blank" rel="noopener noreferrer">
-          <div class="card-title">Sample Movie Title</div>
-          <div class="card-meta">1080p • Watch / Download</div>
+      <div class="item-grid">
+        <a class="item-card" data-search="video clip stream" href="https://example.com/video-1" target="_blank" rel="noopener noreferrer">
+          <div class="item-title">Featured Video 01</div>
+          <div class="item-meta">Video • External Link</div>
         </a>
-        <a class="card" href="https://example.com/movie-2" target="_blank" rel="noopener noreferrer">
-          <div class="card-title">Classic Feature Pick</div>
-          <div class="card-meta">720p • Stream / Link</div>
-        </a>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-title">
-        <span>Videos</span>
-      </div>
-      <div class="grid">
-        <a class="card" href="https://example.com/video-1" target="_blank" rel="noopener noreferrer">
-          <div class="card-title">Featured Video Clip</div>
-          <div class="card-meta">HD • Direct Link</div>
-        </a>
-        <a class="card" href="https://example.com/video-2" target="_blank" rel="noopener noreferrer">
-          <div class="card-title">Short Reel / Highlight</div>
-          <div class="card-meta">MP4 / External Link</div>
+        <a class="item-card" data-search="video clip stream" href="https://example.com/video-2" target="_blank" rel="noopener noreferrer">
+          <div class="item-title">Featured Video 02</div>
+          <div class="item-meta">Video • External Link</div>
         </a>
       </div>
     </section>
 
     <footer>
-      LinkZoo Directory • Hosted on GitHub Pages
+      LinkZoo • linkzoo.ownowl.app
     </footer>
   </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const sections = document.querySelectorAll('.searchable');
+    const searchBox = document.getElementById('searchBox');
+    let activeCategory = 'all';
+
+    function applyFilters() {
+      const q = searchBox.value.trim().toLowerCase();
+      sections.forEach(sec => {
+        const cat = sec.dataset.category;
+        const catMatch = activeCategory === 'all' || activeCategory === cat;
+        const cards = sec.querySelectorAll('.movie-card, .item-card');
+        let anyVisible = false;
+
+        cards.forEach(card => {
+          const text = (card.textContent + ' ' + (card.dataset.search || '')).toLowerCase();
+          const show = catMatch && (!q || text.includes(q));
+          card.style.display = show ? '' : 'none';
+          if (show) anyVisible = true;
+        });
+
+        sec.style.display = anyVisible ? '' : 'none';
+      });
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeCategory = tab.dataset.filter;
+        applyFilters();
+      });
+    });
+
+    searchBox.addEventListener('input', applyFilters);
+  </script>
 </body>
 </html>

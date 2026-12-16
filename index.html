@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinkZoo — Movies & APKs</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffffff'/%3E%3Cpath d='M16 19v26h14' fill='none' stroke='%23090b0f' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M35 19h13L35 45h13' fill='none' stroke='%23090b0f' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>LinkZoo — About, Movies & APKs</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffffff'/%3E%3Cpath d='M16 19V45H30' stroke='%23090b0f' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d="M35 19H48L35 45H48" stroke='%23090b0f' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #090b0f;
@@ -23,12 +23,16 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       background: radial-gradient(circle at top, #131824 0%, var(--bg) 58%);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 24px 16px 64px;
+      padding: 24px 16px 48px;
     }
 
     .wrap {
@@ -44,13 +48,15 @@
       gap: 14px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 22px;
+      margin-bottom: 26px;
     }
 
     .brand-box {
       display: flex;
       align-items: center;
       gap: 13px;
+      text-decoration: none;
+      color: inherit;
     }
 
     .logo-svg {
@@ -71,9 +77,134 @@
       color: var(--muted);
     }
 
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+      background: var(--panel);
+      border-color: var(--border);
+    }
+
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 22px;
+      margin-bottom: 34px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.65;
+      max-width: 720px;
+      margin-bottom: 20px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .cta-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--accent);
+      color: var(--bg);
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .cta-primary:hover {
+      opacity: 0.92;
+    }
+
+    .cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .cta-secondary:hover {
+      background: var(--panel-hover);
+      border-color: #3d475c;
+    }
+
+    .section {
+      margin-bottom: 36px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .section-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     .search-input {
       width: 100%;
-      max-width: 300px;
+      max-width: 320px;
       background: var(--panel);
       border: 1px solid var(--border);
       color: var(--text);
@@ -81,56 +212,11 @@
       border-radius: 10px;
       font-size: 0.9rem;
       outline: none;
+      margin-bottom: 16px;
     }
 
     .search-input:focus {
       border-color: #48546d;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 26px;
-    }
-
-    .tab {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .tab.active,
-    .tab:hover {
-      background: var(--accent);
-      color: var(--bg);
-      border-color: var(--accent);
-    }
-
-    .section {
-      margin-bottom: 34px;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .section-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .section-note {
-      font-size: 0.8rem;
-      color: var(--muted);
     }
 
     .movie-grid {
@@ -272,19 +358,39 @@
     }
 
     footer {
-      margin-top: 40px;
-      padding-top: 16px;
+      margin-top: 44px;
+      padding-top: 20px;
       border-top: 1px solid var(--border);
-      text-align: center;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.84rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+      text-decoration: underline;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="topbar">
-      <div class="brand-box">
+    <header class="topbar">
+      <a class="brand-box" href="#top">
         <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="LinkZoo Logo">
           <rect width="64" height="64" rx="16" fill="#FFFFFF"/>
           <path d="M16 19V45H30" stroke="#090B0F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -292,21 +398,34 @@
         </svg>
         <div>
           <div class="brand-name">LinkZoo</div>
-          <div class="brand-sub">Curated hub for movies, series, and APKs</div>
+          <div class="brand-sub">Movies, series &amp; Android APKs</div>
         </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a class="nav-link" href="#about">About</a>
+        <a class="nav-link" href="#movie-linkzoo">Movie LinkZoo</a>
+        <a class="nav-link" href="#apks">APKs</a>
+      </nav>
+    </header>
+
+    <section id="about" class="hero">
+      <span class="hero-tag">About LinkZoo</span>
+      <h1 class="hero-title">Clean, fast links to hit movies, series &amp; useful APKs.</h1>
+      <p class="hero-desc">
+        LinkZoo is a curated link hub built to keep selected movies, series, and Android APKs organized in one place without clutter. Browse featured picks below or jump straight into the Movie LinkZoo collection.
+      </p>
+      <div class="hero-actions">
+        <a class="cta-primary" href="#movie-linkzoo">Go to our Movie LinkZoo</a>
+        <a class="cta-secondary" href="#apks">Browse APKs</a>
       </div>
-      <input id="searchBox" class="search-input" type="search" placeholder="Search movies, series, or APKs..." />
-    </div>
+    </section>
 
-    <div class="tabs">
-      <button class="tab active" data-filter="all">All</button>
-      <button class="tab" data-filter="movies">Movies & Series</button>
-      <button class="tab" data-filter="apks">APKs</button>
-    </div>
+    <input id="searchBox" class="search-input" type="search" placeholder="Filter movies, series, or APKs..." />
 
-    <section class="section searchable" data-category="movies">
+    <section id="movie-linkzoo" class="section searchable">
       <div class="section-head">
-        <h2 class="section-title">Hit Movies & Series</h2>
+        <h2 class="section-title">Movie LinkZoo</h2>
         <span class="section-note">4 Featured Picks</span>
       </div>
       <div class="movie-grid">
@@ -356,7 +475,7 @@
       </div>
     </section>
 
-    <section class="section searchable" data-category="apks">
+    <section id="apks" class="section searchable">
       <div class="section-head">
         <h2 class="section-title">APKs</h2>
         <span class="section-note">Android Packages</span>
@@ -383,45 +502,36 @@
     </section>
 
     <footer>
-      LinkZoo • linkzoo.ownowl.app
+      <div>LinkZoo • linkzoo.ownowl.app</div>
+      <div class="footer-links">
+        <a href="#about">About</a>
+        <a href="#movie-linkzoo">Movie LinkZoo</a>
+        <a href="#apks">APKs</a>
+        <a href="https://github.com/linkzoosite/linkzoosite.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
     </footer>
   </div>
 
   <script>
-    const tabs = document.querySelectorAll('.tab');
-    const sections = document.querySelectorAll('.searchable');
     const searchBox = document.getElementById('searchBox');
-    let activeCategory = 'all';
+    const sections = document.querySelectorAll('.searchable');
 
-    function applyFilters() {
+    searchBox.addEventListener('input', () => {
       const q = searchBox.value.trim().toLowerCase();
       sections.forEach(sec => {
-        const cat = sec.dataset.category;
-        const catMatch = activeCategory === 'all' || activeCategory === cat;
         const cards = sec.querySelectorAll('.movie-card, .apk-card');
         let anyVisible = false;
 
         cards.forEach(card => {
           const text = (card.textContent + ' ' + (card.dataset.search || '')).toLowerCase();
-          const show = catMatch && (!q || text.includes(q));
+          const show = !q || text.includes(q);
           card.style.display = show ? '' : 'none';
           if (show) anyVisible = true;
         });
 
         sec.style.display = anyVisible ? '' : 'none';
       });
-    }
-
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        activeCategory = tab.dataset.filter;
-        applyFilters();
-      });
     });
-
-    searchBox.addEventListener('input', applyFilters);
   </script>
 </body>
 </html>

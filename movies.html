@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MovieLink by LinkZoo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffffff'/%3E%3Cpath d='M16 19V45H30' stroke='%23090b0f' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M35 19H48L35 45H48' stroke='%23090b0f' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #090b0f;
+      --panel: #11151d;
+      --panel-hover: #171c27;
+      --border: #232a38;
+      --text: #f3f5f8;
+      --muted: #94a0b2;
+      --accent: #ffffff;
+      --accent-soft: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #131824 0%, var(--bg) 58%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .brand-box { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .logo-svg { width: 38px; height: 38px; display: block; }
+    .brand-name { font-size: 1.25rem; font-weight: 700; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); }
+    .search-input {
+      width: 100%; max-width: 290px; background: var(--panel); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; outline: none;
+    }
+    .movie-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 16px;
+    }
+    .movie-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .movie-card:hover { border-color: #3d475c; background: var(--panel-hover); }
+    .poster { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: #181e2a; display: block; }
+    .movie-body {
+      padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: space-between;
+    }
+    .movie-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 3px; }
+    .movie-meta { font-size: 0.78rem; color: var(--muted); }
+    .watch-btn {
+      display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+      background: var(--accent-soft); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 600;
+    }
+    .watch-btn:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+    footer {
+      margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 0.82rem; color: var(--muted);
+    }
+    .footer-links { display: flex; gap: 14px; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--text); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand-box" href="/">
+        <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="16" fill="#FFFFFF"/>
+          <path d="M16 19V45H30" stroke="#090B0F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M35 19H48L35 45H48" stroke="#090B0F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div class="brand-name">MovieLink by LinkZoo</div>
+          <div class="brand-sub">&larr; Back to LinkZoo Home</div>
+        </div>
+      </a>
+      <input id="searchBox" class="search-input" type="search" placeholder="Search movies or series..." />
+    </header>
+
+    <div class="movie-grid">
+      <article class="movie-card" data-search="bad day 2026 hindi english web-dl">
+        <img class="poster" src="https://i.ibb.co.com/LzyqhFTx/poster-ing5ce2233331dd43.jpg" alt="Bad Day (2026)" loading="lazy" />
+        <div class="movie-body">
+          <div>
+            <h3 class="movie-title">Bad Day (2026)</h3>
+            <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
+          </div>
+          <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_xj6kbs5cqgttfqjih4zssm6fjy" target="_blank" rel="noopener noreferrer">Watch Now</a>
+        </div>
+      </article>
+
+      <article class="movie-card" data-search="the man with the bag 2026 hindi english web-dl">
+        <img class="poster" src="https://i.ibb.co.com/7ddwv7KP/poster-ingf2abe325a68c0c.jpg" alt="The Man with the Bag (2026)" loading="lazy" />
+        <div class="movie-body">
+          <div>
+            <h3 class="movie-title">The Man with the Bag (2026)</h3>
+            <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
+          </div>
+          <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_afwcofxnrz544nylhsybflt6aa" target="_blank" rel="noopener noreferrer">Watch Now</a>
+        </div>
+      </article>
+
+      <article class="movie-card" data-search="hit the second case 2022 hit 2 hindi english web-dl">
+        <img class="poster" src="https://i.ibb.co.com/My2Ghs70/poster-ing5bd2ad93f0c749.jpg" alt="HIT: The Second Case (2022)" loading="lazy" />
+        <div class="movie-body">
+          <div>
+            <h3 class="movie-title">HIT: The Second Case (2022)</h3>
+            <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
+          </div>
+          <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_buhpjoiju44hegqyrp5f7j2e2q" target="_blank" rel="noopener noreferrer">Watch Now</a>
+        </div>
+      </article>
+
+      <article class="movie-card" data-search="batwoman 2019 series s02 ep 01-18 completed english web-dl">
+        <img class="poster" src="https://i.ibb.co.com/JW8GPQ9F/poster-9clgpw1797429696.jpg" alt="Batwoman (2019)" loading="lazy" />
+        <div class="movie-body">
+          <div>
+            <h3 class="movie-title">Batwoman (2019)</h3>
+            <p class="movie-meta">Series • S02 [Ep 01-18] • WEB-DL</p>
+          </div>
+          <a class="watch-btn" href="https://enesha.movielinkbd.cx/series/mKs_i4yldlyv73v57hsvjyircyfwbe" target="_blank" rel="noopener noreferrer">Watch Now</a>
+        </div>
+      </article>
+    </div>
+
+    <footer>
+      <div>MovieLink by LinkZoo</div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/apks">APK Link</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </div>
+    </footer>
+  </div>
+  <script>
+    const searchBox = document.getElementById('searchBox');
+    const cards = document.querySelectorAll('.movie-card');
+    searchBox.addEventListener('input', () => {
+      const q = searchBox.value.trim().toLowerCase();
+      cards.forEach(c => {
+        const txt = (c.textContent + ' ' + (c.dataset.search || '')).toLowerCase();
+        c.style.display = !q || txt.includes(q) ? '' : 'none';
+      });
+    });
+  </script>
+</body>
+</html>

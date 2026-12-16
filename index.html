@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinkZoo — About, Movies & APKs</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffffff'/%3E%3Cpath d='M16 19V45H30' stroke='%23090b0f' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d="M35 19H48L35 45H48" stroke='%23090b0f' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>LinkZoo — Official Hub</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffffff'/%3E%3Cpath d='M16 19V45H30' stroke='%23090b0f' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M35 19H48L35 45H48' stroke='%23090b0f' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #090b0f;
@@ -14,7 +14,6 @@
       --text: #f3f5f8;
       --muted: #94a0b2;
       --accent: #ffffff;
-      --accent-soft: rgba(255, 255, 255, 0.08);
     }
 
     * {
@@ -23,98 +22,79 @@
       padding: 0;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
     body {
-      background: radial-gradient(circle at top, #131824 0%, var(--bg) 58%);
+      background: radial-gradient(circle at top, #131824 0%, var(--bg) 60%);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 24px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 16px 32px;
     }
 
     .wrap {
-      max-width: 980px;
+      width: 100%;
+      max-width: 760px;
       margin: 0 auto;
     }
 
     .topbar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 26px;
     }
 
     .brand-box {
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 12px;
       text-decoration: none;
       color: inherit;
     }
 
     .logo-svg {
-      width: 42px;
-      height: 42px;
-      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
       display: block;
     }
 
     .brand-name {
-      font-size: 1.38rem;
+      font-size: 1.32rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
-    .brand-sub {
-      font-size: 0.84rem;
+    .domain-pill {
+      font-size: 0.78rem;
       color: var(--muted);
-    }
-
-    .nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .nav-link {
-      text-decoration: none;
-      color: var(--muted);
-      font-size: 0.88rem;
-      font-weight: 500;
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-    }
-
-    .nav-link:hover {
-      color: var(--text);
       background: var(--panel);
-      border-color: var(--border);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
     }
 
-    .hero {
+    .main-hub {
+      margin: 38px auto;
+    }
+
+    .about-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 26px 22px;
-      margin-bottom: 34px;
+      margin-bottom: 20px;
     }
 
-    .hero-tag {
+    .badge {
       display: inline-block;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      letter-spacing: 0.04em;
       text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--muted);
-      background: var(--accent-soft);
       border: 1px solid var(--border);
       padding: 4px 10px;
       border-radius: 999px;
@@ -125,255 +105,94 @@
       font-size: 1.65rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      margin-bottom: 10px;
       line-height: 1.25;
+      margin-bottom: 10px;
     }
 
     .hero-desc {
       color: var(--muted);
-      font-size: 0.96rem;
-      line-height: 1.65;
-      max-width: 720px;
-      margin-bottom: 20px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .cta-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      background: var(--accent);
-      color: var(--bg);
-      padding: 11px 18px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .cta-primary:hover {
-      opacity: 0.92;
-    }
-
-    .cta-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      background: var(--accent-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .cta-secondary:hover {
-      background: var(--panel-hover);
-      border-color: #3d475c;
-    }
-
-    .section {
-      margin-bottom: 36px;
-    }
-
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .section-title {
-      font-size: 1.08rem;
-      font-weight: 700;
-    }
-
-    .section-note {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .search-input {
-      width: 100%;
-      max-width: 320px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      outline: none;
-      margin-bottom: 16px;
-    }
-
-    .search-input:focus {
-      border-color: #48546d;
-    }
-
-    .movie-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 16px;
-    }
-
-    .movie-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
-    }
-
-    .movie-card:hover {
-      transform: translateY(-2px);
-      border-color: #3d475c;
-      background: var(--panel-hover);
-    }
-
-    .poster {
-      width: 100%;
-      aspect-ratio: 2 / 3;
-      object-fit: cover;
-      background: #181e2a;
-      display: block;
-    }
-
-    .movie-body {
-      padding: 12px 14px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
-      justify-content: space-between;
-    }
-
-    .movie-title {
       font-size: 0.95rem;
-      font-weight: 600;
-      margin-bottom: 3px;
+      line-height: 1.65;
     }
 
-    .movie-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .watch-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      background: var(--accent-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-
-    .watch-btn:hover {
-      background: var(--accent);
-      color: var(--bg);
-      border-color: var(--accent);
-    }
-
-    .apk-grid {
+    .portal-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
     }
 
-    .apk-card {
+    .portal-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      text-decoration: none;
+      color: inherit;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      border-radius: 16px;
+      padding: 20px;
       transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
 
-    .apk-card:hover {
+    .portal-card:hover {
       transform: translateY(-2px);
-      border-color: #3d475c;
       background: var(--panel-hover);
+      border-color: #455168;
     }
 
-    .apk-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      object-fit: cover;
-      background: #181e2a;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
+    .portal-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 5px;
     }
 
-    .apk-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .apk-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      margin-bottom: 2px;
-    }
-
-    .apk-meta {
-      font-size: 0.78rem;
+    .portal-sub {
+      font-size: 0.85rem;
       color: var(--muted);
-      margin-bottom: 8px;
+      line-height: 1.5;
     }
 
-    .apk-btn {
-      display: inline-block;
-      text-decoration: none;
-      background: var(--accent-soft);
+    .portal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+
+    .portal-btn.secondary {
+      background: rgba(255, 255, 255, 0.08);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 11px;
-      border-radius: 7px;
-      font-size: 0.8rem;
-      font-weight: 600;
     }
 
-    .apk-btn:hover {
+    .portal-card:hover .portal-btn.secondary {
       background: var(--accent);
       color: var(--bg);
       border-color: var(--accent);
     }
 
     footer {
-      margin-top: 44px;
-      padding-top: 20px;
       border-top: 1px solid var(--border);
+      padding-top: 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
+      font-size: 0.82rem;
       color: var(--muted);
-      font-size: 0.84rem;
     }
 
     .footer-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 16px;
     }
 
     .footer-links a {
@@ -390,148 +209,53 @@
 <body>
   <div class="wrap">
     <header class="topbar">
-      <a class="brand-box" href="#top">
+      <a class="brand-box" href="/">
         <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="LinkZoo Logo">
           <rect width="64" height="64" rx="16" fill="#FFFFFF"/>
           <path d="M16 19V45H30" stroke="#090B0F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M35 19H48L35 45H48" stroke="#090B0F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <div>
-          <div class="brand-name">LinkZoo</div>
-          <div class="brand-sub">Movies, series &amp; Android APKs</div>
-        </div>
+        <span class="brand-name">LinkZoo</span>
       </a>
-
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a class="nav-link" href="#about">About</a>
-        <a class="nav-link" href="#movie-linkzoo">Movie LinkZoo</a>
-        <a class="nav-link" href="#apks">APKs</a>
-      </nav>
+      <span class="domain-pill">linkzoo.ownowl.app</span>
     </header>
 
-    <section id="about" class="hero">
-      <span class="hero-tag">About LinkZoo</span>
-      <h1 class="hero-title">Clean, fast links to hit movies, series &amp; useful APKs.</h1>
-      <p class="hero-desc">
-        LinkZoo is a curated link hub built to keep selected movies, series, and Android APKs organized in one place without clutter. Browse featured picks below or jump straight into the Movie LinkZoo collection.
-      </p>
-      <div class="hero-actions">
-        <a class="cta-primary" href="#movie-linkzoo">Go to our Movie LinkZoo</a>
-        <a class="cta-secondary" href="#apks">Browse APKs</a>
-      </div>
-    </section>
+    <main class="main-hub">
+      <section class="about-card">
+        <span class="badge">About LinkZoo</span>
+        <h1 class="hero-title">One clean starting point for curated links.</h1>
+        <p class="hero-desc">
+          LinkZoo organizes direct destinations into dedicated hubs so you never have to scroll through clutter. Choose the portal you need below—jump straight into movies &amp; series or trusted Android APKs.
+        </p>
+      </section>
 
-    <input id="searchBox" class="search-input" type="search" placeholder="Filter movies, series, or APKs..." />
-
-    <section id="movie-linkzoo" class="section searchable">
-      <div class="section-head">
-        <h2 class="section-title">Movie LinkZoo</h2>
-        <span class="section-note">4 Featured Picks</span>
-      </div>
-      <div class="movie-grid">
-        <article class="movie-card" data-search="bad day 2026 hindi english web-dl">
-          <img class="poster" src="https://i.ibb.co.com/LzyqhFTx/poster-ing5ce2233331dd43.jpg" alt="Bad Day (2026)" loading="lazy" />
-          <div class="movie-body">
-            <div>
-              <h3 class="movie-title">Bad Day (2026)</h3>
-              <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
-            </div>
-            <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_xj6kbs5cqgttfqjih4zssm6fjy" target="_blank" rel="noopener noreferrer">Watch Now</a>
+      <section class="portal-grid" aria-label="LinkZoo Portals">
+        <a class="portal-card" href="/movies">
+          <div>
+            <h2 class="portal-title">MovieLink by LinkZoo</h2>
+            <p class="portal-sub">Explore featured movies and series with clean poster cards and direct watch links.</p>
           </div>
-        </article>
+          <span class="portal-btn">Open MovieLink</span>
+        </a>
 
-        <article class="movie-card" data-search="the man with the bag 2026 hindi english web-dl">
-          <img class="poster" src="https://i.ibb.co.com/7ddwv7KP/poster-ingf2abe325a68c0c.jpg" alt="The Man with the Bag (2026)" loading="lazy" />
-          <div class="movie-body">
-            <div>
-              <h3 class="movie-title">The Man with the Bag (2026)</h3>
-              <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
-            </div>
-            <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_afwcofxnrz544nylhsybflt6aa" target="_blank" rel="noopener noreferrer">Watch Now</a>
+        <a class="portal-card" href="/apks">
+          <div>
+            <h2 class="portal-title">APK Link by LinkZoo</h2>
+            <p class="portal-sub">Access verified Android APK pages and essential utilities in one directory.</p>
           </div>
-        </article>
-
-        <article class="movie-card" data-search="hit the second case 2022 hit 2 hindi english web-dl">
-          <img class="poster" src="https://i.ibb.co.com/My2Ghs70/poster-ing5bd2ad93f0c749.jpg" alt="HIT: The Second Case (2022)" loading="lazy" />
-          <div class="movie-body">
-            <div>
-              <h3 class="movie-title">HIT: The Second Case (2022)</h3>
-              <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
-            </div>
-            <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_buhpjoiju44hegqyrp5f7j2e2q" target="_blank" rel="noopener noreferrer">Watch Now</a>
-          </div>
-        </article>
-
-        <article class="movie-card" data-search="batwoman 2019 series s02 ep 01-18 completed english web-dl">
-          <img class="poster" src="https://i.ibb.co.com/JW8GPQ9F/poster-9clgpw1797429696.jpg" alt="Batwoman (2019)" loading="lazy" />
-          <div class="movie-body">
-            <div>
-              <h3 class="movie-title">Batwoman (2019)</h3>
-              <p class="movie-meta">Series • S02 [Ep 01-18] • WEB-DL</p>
-            </div>
-            <a class="watch-btn" href="https://enesha.movielinkbd.cx/series/mKs_i4yldlyv73v57hsvjyircyfwbe" target="_blank" rel="noopener noreferrer">Watch Now</a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section id="apks" class="section searchable">
-      <div class="section-head">
-        <h2 class="section-title">APKs</h2>
-        <span class="section-note">Android Packages</span>
-      </div>
-      <div class="apk-grid">
-        <article class="apk-card" data-search="termux terminal emulator f-droid android apk">
-          <img class="apk-icon" src="https://i.ibb.co.com/WNjPdfxj/icon-7j-MZ7-XD80oeucm-GEa-Twkt-IRZex-Lt-GWv-Jf-Kd-VD6-Wu2-SI.png" alt="Termux Icon" loading="lazy" />
-          <div class="apk-info">
-            <h3 class="apk-title">Termux</h3>
-            <p class="apk-meta">Terminal Emulator • F-Droid</p>
-            <a class="apk-btn" href="https://f-droid.org/en/packages/com.termux/" target="_blank" rel="noopener noreferrer">Get APK</a>
-          </div>
-        </article>
-
-        <article class="apk-card" data-search="bandlab music studio audio creation android apk softonic">
-          <img class="apk-icon" src="https://i.ibb.co.com/Kjk8f7mh/bandlab-icon.webp" alt="BandLab Icon" loading="lazy" />
-          <div class="apk-info">
-            <h3 class="apk-title">BandLab</h3>
-            <p class="apk-meta">Music Studio • v11.38.2</p>
-            <a class="apk-btn" href="https://bandlab.en.softonic.com/android" target="_blank" rel="noopener noreferrer">Get APK</a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <footer>
-      <div>LinkZoo • linkzoo.ownowl.app</div>
-      <div class="footer-links">
-        <a href="#about">About</a>
-        <a href="#movie-linkzoo">Movie LinkZoo</a>
-        <a href="#apks">APKs</a>
-        <a href="https://github.com/linkzoosite/linkzoosite.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </div>
-    </footer>
+          <span class="portal-btn secondary">Open APK Link</span>
+        </a>
+      </section>
+    </main>
   </div>
 
-  <script>
-    const searchBox = document.getElementById('searchBox');
-    const sections = document.querySelectorAll('.searchable');
-
-    searchBox.addEventListener('input', () => {
-      const q = searchBox.value.trim().toLowerCase();
-      sections.forEach(sec => {
-        const cards = sec.querySelectorAll('.movie-card, .apk-card');
-        let anyVisible = false;
-
-        cards.forEach(card => {
-          const text = (card.textContent + ' ' + (card.dataset.search || '')).toLowerCase();
-          const show = !q || text.includes(q);
-          card.style.display = show ? '' : 'none';
-          if (show) anyVisible = true;
-        });
-
-        sec.style.display = anyVisible ? '' : 'none';
-      });
-    });
-  </script>
+  <footer class="wrap">
+    <div>&copy; 2026 LinkZoo. All rights reserved.</div>
+    <nav class="footer-links" aria-label="Legal & Info">
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms of Use</a>
+      <a href="/disclaimer">Disclaimer</a>
+    </nav>
+  </footer>
 </body>
 </html>

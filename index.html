@@ -3,8 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinkZoo — Movies & APKs</title>
+  <title>LinkZoo — Curated Hub for Movies, Series & Android APKs</title>
+  <meta name="description" content="LinkZoo is a curated, fast, and minimalist directory for discovering featured movies, web series, and essential Android APKs like Termux and BandLab." />
+  <meta name="keywords" content="LinkZoo, movies directory, web series, Android APKs, Termux APK, BandLab APK, curated links" />
+  <meta name="author" content="LinkZoo" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#090b0f" />
+  <link rel="canonical" href="https://linkzoo.ownowl.app/" />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LinkZoo" />
+  <meta property="og:title" content="LinkZoo — Curated Hub for Movies, Series & Android APKs" />
+  <meta property="og:description" content="Explore curated hit movies, series, and verified Android APKs in one fast, clean hub." />
+  <meta property="og:url" content="https://linkzoo.ownowl.app/" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="LinkZoo — Curated Hub for Movies, Series & Android APKs" />
+  <meta name="twitter:description" content="Explore curated hit movies, series, and verified Android APKs in one fast, clean hub." />
+
+  <!-- Vector SVG Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffffff'/%3E%3Cpath d='M16 18h7v21h12v7H16V18zm19 0h15v6.5L39.5 39.5H50V46H32v-6.5L42.5 24.5H35V18z' fill='%23090b0f'/%3E%3Ccircle cx='49' cy='15' r='3.5' fill='%23090b0f'/%3E%3C/svg%3E" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "LinkZoo",
+    "url": "https://linkzoo.ownowl.app/",
+    "description": "Curated directory for movies, series, and Android APKs.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://linkzoo.ownowl.app/?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
+
   <style>
     :root {
       --bg: #090b0f;
@@ -51,6 +88,8 @@
       display: flex;
       align-items: center;
       gap: 13px;
+      text-decoration: none;
+      color: inherit;
     }
 
     .logo-svg {
@@ -271,130 +310,282 @@
       border-color: var(--accent);
     }
 
+    .empty-msg {
+      display: none;
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+
     footer {
-      margin-top: 40px;
-      padding-top: 16px;
+      margin-top: 44px;
+      padding-top: 22px;
       border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
       text-align: center;
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .footer-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-link:hover {
+      color: var(--text);
+    }
+
+    /* Modal Styles */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 10, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      color: var(--text);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-body strong {
+      color: var(--text);
+    }
+
+    .contact-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 4px;
+      color: var(--text);
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+
+    .copy-btn {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="topbar">
-      <div class="brand-box">
+    <header class="topbar">
+      <a class="brand-box" href="/">
         <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="LinkZoo Logo">
           <rect width="64" height="64" rx="16" fill="#FFFFFF"/>
           <path d="M16 18H23V39H35V46H16V18ZM35 18H50V24.5L39.5 39.5H50V46H32V39.5L42.5 24.5H35V18Z" fill="#090B0F"/>
           <circle cx="49" cy="15" r="3.5" fill="#090B0F"/>
         </svg>
         <div>
-          <div class="brand-name">LinkZoo</div>
-          <div class="brand-sub">Curated hub for movies, series, and APKs</div>
+          <h1 class="brand-name">LinkZoo</h1>
+          <p class="brand-sub">Curated hub for movies, series, and APKs</p>
         </div>
-      </div>
-      <input id="searchBox" class="search-input" type="search" placeholder="Search movies, series, or APKs..." />
-    </div>
+      </a>
+      <input id="searchBox" class="search-input" type="search" aria-label="Search LinkZoo" placeholder="Search movies, series, or APKs..." />
+    </header>
 
-    <div class="tabs">
+    <nav class="tabs" aria-label="Category Filter">
       <button class="tab active" data-filter="all">All</button>
       <button class="tab" data-filter="movies">Movies & Series</button>
       <button class="tab" data-filter="apks">APKs</button>
-    </div>
+    </nav>
 
-    <section class="section searchable" data-category="movies">
-      <div class="section-head">
-        <h2 class="section-title">Hit Movies & Series</h2>
-        <span class="section-note">4 Featured Picks</span>
-      </div>
-      <div class="movie-grid">
-        <article class="movie-card" data-search="bad day 2026 hindi english web-dl">
-          <img class="poster" src="https://i.ibb.co.com/LzyqhFTx/poster-ing5ce2233331dd43.jpg" alt="Bad Day (2026)" loading="lazy" />
-          <div class="movie-body">
-            <div>
-              <h3 class="movie-title">Bad Day (2026)</h3>
-              <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
+    <main>
+      <div id="emptyMsg" class="empty-msg">No matching items found. Try a different keyword.</div>
+
+      <section class="section searchable" data-category="movies">
+        <div class="section-head">
+          <h2 class="section-title">Hit Movies & Series</h2>
+          <span class="section-note">4 Featured Picks</span>
+        </div>
+        <div class="movie-grid">
+          <article class="movie-card" data-search="bad day 2026 hindi english web-dl">
+            <img class="poster" src="https://i.ibb.co.com/LzyqhFTx/poster-ing5ce2233331dd43.jpg" alt="Bad Day (2026) Movie Poster" loading="lazy" />
+            <div class="movie-body">
+              <div>
+                <h3 class="movie-title">Bad Day (2026)</h3>
+                <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
+              </div>
+              <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_xj6kbs5cqgttfqjih4zssm6fjy" target="_blank" rel="noopener noreferrer nofollow">Watch Now</a>
             </div>
-            <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_xj6kbs5cqgttfqjih4zssm6fjy" target="_blank" rel="noopener noreferrer">Watch Now</a>
-          </div>
-        </article>
+          </article>
 
-        <article class="movie-card" data-search="the man with the bag 2026 hindi english web-dl">
-          <img class="poster" src="https://i.ibb.co.com/7ddwv7KP/poster-ingf2abe325a68c0c.jpg" alt="The Man with the Bag (2026)" loading="lazy" />
-          <div class="movie-body">
-            <div>
-              <h3 class="movie-title">The Man with the Bag (2026)</h3>
-              <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
+          <article class="movie-card" data-search="the man with the bag 2026 hindi english web-dl">
+            <img class="poster" src="https://i.ibb.co.com/7ddwv7KP/poster-ingf2abe325a68c0c.jpg" alt="The Man with the Bag (2026) Movie Poster" loading="lazy" />
+            <div class="movie-body">
+              <div>
+                <h3 class="movie-title">The Man with the Bag (2026)</h3>
+                <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
+              </div>
+              <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_afwcofxnrz544nylhsybflt6aa" target="_blank" rel="noopener noreferrer nofollow">Watch Now</a>
             </div>
-            <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_afwcofxnrz544nylhsybflt6aa" target="_blank" rel="noopener noreferrer">Watch Now</a>
-          </div>
-        </article>
+          </article>
 
-        <article class="movie-card" data-search="hit the second case 2022 hit 2 hindi english web-dl">
-          <img class="poster" src="https://i.ibb.co.com/My2Ghs70/poster-ing5bd2ad93f0c749.jpg" alt="HIT: The Second Case (2022)" loading="lazy" />
-          <div class="movie-body">
-            <div>
-              <h3 class="movie-title">HIT: The Second Case (2022)</h3>
-              <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
+          <article class="movie-card" data-search="hit the second case 2022 hit 2 hindi english web-dl">
+            <img class="poster" src="https://i.ibb.co.com/My2Ghs70/poster-ing5bd2ad93f0c749.jpg" alt="HIT: The Second Case (2022) Movie Poster" loading="lazy" />
+            <div class="movie-body">
+              <div>
+                <h3 class="movie-title">HIT: The Second Case (2022)</h3>
+                <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
+              </div>
+              <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_buhpjoiju44hegqyrp5f7j2e2q" target="_blank" rel="noopener noreferrer nofollow">Watch Now</a>
             </div>
-            <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_buhpjoiju44hegqyrp5f7j2e2q" target="_blank" rel="noopener noreferrer">Watch Now</a>
-          </div>
-        </article>
+          </article>
 
-        <article class="movie-card" data-search="batwoman 2019 series s02 ep 01-18 completed english web-dl">
-          <img class="poster" src="https://i.ibb.co.com/JW8GPQ9F/poster-9clgpw1797429696.jpg" alt="Batwoman (2019)" loading="lazy" />
-          <div class="movie-body">
-            <div>
-              <h3 class="movie-title">Batwoman (2019)</h3>
-              <p class="movie-meta">Series • S02 [Ep 01-18] • WEB-DL</p>
+          <article class="movie-card" data-search="batwoman 2019 series s02 ep 01-18 completed english web-dl">
+            <img class="poster" src="https://i.ibb.co.com/JW8GPQ9F/poster-9clgpw1797429696.jpg" alt="Batwoman (2019) Series Poster" loading="lazy" />
+            <div class="movie-body">
+              <div>
+                <h3 class="movie-title">Batwoman (2019)</h3>
+                <p class="movie-meta">Series • S02 [Ep 01-18] • WEB-DL</p>
+              </div>
+              <a class="watch-btn" href="https://enesha.movielinkbd.cx/series/mKs_i4yldlyv73v57hsvjyircyfwbe" target="_blank" rel="noopener noreferrer nofollow">Watch Now</a>
             </div>
-            <a class="watch-btn" href="https://enesha.movielinkbd.cx/series/mKs_i4yldlyv73v57hsvjyircyfwbe" target="_blank" rel="noopener noreferrer">Watch Now</a>
-          </div>
-        </article>
-      </div>
-    </section>
+          </article>
+        </div>
+      </section>
 
-    <section class="section searchable" data-category="apks">
-      <div class="section-head">
-        <h2 class="section-title">APKs</h2>
-        <span class="section-note">Android Packages</span>
-      </div>
-      <div class="apk-grid">
-        <article class="apk-card" data-search="termux terminal emulator f-droid android apk">
-          <img class="apk-icon" src="https://i.ibb.co.com/WNjPdfxj/icon-7j-MZ7-XD80oeucm-GEa-Twkt-IRZex-Lt-GWv-Jf-Kd-VD6-Wu2-SI.png" alt="Termux Icon" loading="lazy" />
-          <div class="apk-info">
-            <h3 class="apk-title">Termux</h3>
-            <p class="apk-meta">Terminal Emulator • F-Droid</p>
-            <a class="apk-btn" href="https://f-droid.org/en/packages/com.termux/" target="_blank" rel="noopener noreferrer">Get APK</a>
-          </div>
-        </article>
+      <section class="section searchable" data-category="apks">
+        <div class="section-head">
+          <h2 class="section-title">APKs</h2>
+          <span class="section-note">Android Packages</span>
+        </div>
+        <div class="apk-grid">
+          <article class="apk-card" data-search="termux terminal emulator f-droid android apk">
+            <img class="apk-icon" src="https://i.ibb.co.com/WNjPdfxj/icon-7j-MZ7-XD80oeucm-GEa-Twkt-IRZex-Lt-GWv-Jf-Kd-VD6-Wu2-SI.png" alt="Termux App Icon" loading="lazy" />
+            <div class="apk-info">
+              <h3 class="apk-title">Termux</h3>
+              <p class="apk-meta">Terminal Emulator • F-Droid</p>
+              <a class="apk-btn" href="https://f-droid.org/en/packages/com.termux/" target="_blank" rel="noopener noreferrer nofollow">Get APK</a>
+            </div>
+          </article>
 
-        <article class="apk-card" data-search="bandlab music studio audio creation android apk softonic">
-          <img class="apk-icon" src="https://i.ibb.co.com/Kjk8f7mh/bandlab-icon.webp" alt="BandLab Icon" loading="lazy" />
-          <div class="apk-info">
-            <h3 class="apk-title">BandLab</h3>
-            <p class="apk-meta">Music Studio • v11.38.2</p>
-            <a class="apk-btn" href="https://bandlab.en.softonic.com/android" target="_blank" rel="noopener noreferrer">Get APK</a>
-          </div>
-        </article>
-      </div>
-    </section>
+          <article class="apk-card" data-search="bandlab music studio audio creation android apk softonic">
+            <img class="apk-icon" src="https://i.ibb.co.com/Kjk8f7mh/bandlab-icon.webp" alt="BandLab App Icon" loading="lazy" />
+            <div class="apk-info">
+              <h3 class="apk-title">BandLab</h3>
+              <p class="apk-meta">Music Studio • v11.38.2</p>
+              <a class="apk-btn" href="https://bandlab.en.softonic.com/android" target="_blank" rel="noopener noreferrer nofollow">Get APK</a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
 
     <footer>
-      LinkZoo • linkzoo.ownowl.app
+      <div class="footer-links">
+        <button class="footer-link" data-modal="terms">Terms of Service</button>
+        <button class="footer-link" data-modal="privacy">Privacy &amp; DMCA</button>
+        <button class="footer-link" data-modal="contact">Contact</button>
+      </div>
+      <div>&copy; 2026 LinkZoo &bull; linkzoo.ownowl.app</div>
     </footer>
+  </div>
+
+  <!-- Info Modal -->
+  <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle" class="modal-title">Title</h3>
+        <button id="modalClose" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
   </div>
 
   <script>
     const tabs = document.querySelectorAll('.tab');
     const sections = document.querySelectorAll('.searchable');
     const searchBox = document.getElementById('searchBox');
+    const emptyMsg = document.getElementById('emptyMsg');
     let activeCategory = 'all';
 
     function applyFilters() {
       const q = searchBox.value.trim().toLowerCase();
+      let totalVisible = 0;
+
       sections.forEach(sec => {
         const cat = sec.dataset.category;
         const catMatch = activeCategory === 'all' || activeCategory === cat;
@@ -405,11 +596,16 @@
           const text = (card.textContent + ' ' + (card.dataset.search || '')).toLowerCase();
           const show = catMatch && (!q || text.includes(q));
           card.style.display = show ? '' : 'none';
-          if (show) anyVisible = true;
+          if (show) {
+            anyVisible = true;
+            totalVisible++;
+          }
         });
 
         sec.style.display = anyVisible ? '' : 'none';
       });
+
+      emptyMsg.style.display = totalVisible === 0 ? 'block' : 'none';
     }
 
     tabs.forEach(tab => {
@@ -422,6 +618,63 @@
     });
 
     searchBox.addEventListener('input', applyFilters);
+
+    // Modal Logic
+    const modal = document.getElementById('infoModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const modalClose = document.getElementById('modalClose');
+
+    const modalContent = {
+      terms: {
+        title: 'Terms of Service',
+        html: `
+          <p><strong>1. Directory Purpose:</strong> LinkZoo acts strictly as a curated index and directory linking to third-party platforms. We do not host, upload, or store any video files, movies, or APK binaries on our servers.</p>
+          <p><strong>2. External Links:</strong> Clicking any external link redirects you to third-party websites governed by their own terms and policies. Always verify file sources before installing APKs on your device.</p>
+          <p><strong>3. Updates:</strong> Curated listings and availability may change at any time without prior notice.</p>
+        `
+      },
+      privacy: {
+        title: 'Privacy & DMCA Policy',
+        html: `
+          <p><strong>Privacy:</strong> LinkZoo does not require user accounts, collect personal data, or use invasive tracking cookies. Search filtering runs locally inside your browser.</p>
+          <p><strong>DMCA / Copyright Removal:</strong> LinkZoo respects intellectual property rights. Because we only index external URLs, if any listed link infringes your copyright, please contact us with the exact URL and proof of ownership for prompt removal.</p>
+        `
+      },
+      contact: {
+        title: 'Contact LinkZoo',
+        html: `
+          <p>For link suggestions, broken link reports, or copyright inquiries, reach out via email:</p>
+          <div class="contact-pill">
+            <span id="contactEmail">linkzoo@atomicmail.io</span>
+            <button class="copy-btn" onclick="copyEmail(this)">Copy</button>
+          </div>
+          <p>Please include the item title and URL in your message so we can respond quickly.</p>
+        `
+      }
+    };
+
+    function copyEmail(btn) {
+      const email = document.getElementById('contactEmail').textContent;
+      navigator.clipboard.writeText(email).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+      });
+    }
+
+    document.querySelectorAll('.footer-link').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.modal;
+        modalTitle.textContent = modalContent[key].title;
+        modalBody.innerHTML = modalContent[key].html;
+        modal.classList.add('open');
+      });
+    });
+
+    modalClose.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
   </script>
 </body>
 </html>

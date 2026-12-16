@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinkZoo — Movies, APKs & Videos</title>
+  <title>LinkZoo — Movies & APKs</title>
   <style>
     :root {
       --bg: #090b0f;
@@ -276,38 +276,6 @@
       border-color: var(--accent);
     }
 
-    .item-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
-    }
-
-    .item-card {
-      display: block;
-      text-decoration: none;
-      color: inherit;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-
-    .item-card:hover {
-      background: var(--panel-hover);
-      border-color: #3d475c;
-    }
-
-    .item-title {
-      font-size: 0.94rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .item-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
     footer {
       margin-top: 40px;
       padding-top: 16px;
@@ -325,17 +293,16 @@
         <div class="logo">LZ</div>
         <div>
           <div class="brand-name">LinkZoo</div>
-          <div class="brand-sub">Curated hub for movies, APKs, and videos</div>
+          <div class="brand-sub">Curated hub for movies, series, and APKs</div>
         </div>
       </div>
-      <input id="searchBox" class="search-input" type="search" placeholder="Search title or tag..." />
+      <input id="searchBox" class="search-input" type="search" placeholder="Search movies, series, or APKs..." />
     </div>
 
     <div class="tabs">
       <button class="tab active" data-filter="all">All</button>
-      <button class="tab" data-filter="movies">Movies</button>
+      <button class="tab" data-filter="movies">Movies & Series</button>
       <button class="tab" data-filter="apks">APKs</button>
-      <button class="tab" data-filter="videos">Videos</button>
     </div>
 
     <section class="section searchable" data-category="movies">
@@ -416,23 +383,6 @@
       </div>
     </section>
 
-    <section class="section searchable" data-category="videos">
-      <div class="section-head">
-        <h2 class="section-title">Videos</h2>
-        <span class="section-note">Clips & Streams</span>
-      </div>
-      <div class="item-grid">
-        <a class="item-card" data-search="video clip stream" href="https://example.com/video-1" target="_blank" rel="noopener noreferrer">
-          <div class="item-title">Featured Video 01</div>
-          <div class="item-meta">Video • External Link</div>
-        </a>
-        <a class="item-card" data-search="video clip stream" href="https://example.com/video-2" target="_blank" rel="noopener noreferrer">
-          <div class="item-title">Featured Video 02</div>
-          <div class="item-meta">Video • External Link</div>
-        </a>
-      </div>
-    </section>
-
     <footer>
       LinkZoo • linkzoo.ownowl.app
     </footer>
@@ -449,7 +399,7 @@
       sections.forEach(sec => {
         const cat = sec.dataset.category;
         const catMatch = activeCategory === 'all' || activeCategory === cat;
-        const cards = sec.querySelectorAll('.movie-card, .apk-card, .item-card');
+        const cards = sec.querySelectorAll('.movie-card, .apk-card');
         let anyVisible = false;
 
         cards.forEach(card => {

@@ -747,6 +747,9 @@
       const m = cachedData.movies.length;
       const a = cachedData.apks.length;
       const v = cachedData.videos.length;
+      const b = Array.isArray(cachedData.blogs) ? cachedData.blogs.length : 0;
+      const cntBlogsEl = document.getElementById("cntBlogs");
+      if (cntBlogsEl) cntBlogsEl.textContent = b;
       const b = cachedData.blogs.length;
       const cntBlogsEl = document.getElementById("cntBlogs");
       if (cntBlogsEl) cntBlogsEl.textContent = b;
@@ -781,6 +784,7 @@
           movies: Array.isArray(parsed.movies) ? parsed.movies : [],
           apks: Array.isArray(parsed.apks) ? parsed.apks : [],
           videos: Array.isArray(parsed.videos) ? parsed.videos : [],
+          blogs: Array.isArray(parsed.blogs) ? parsed.blogs : [],
           blogs: Array.isArray(parsed.blogs) ? parsed.blogs : []
         }
       };
@@ -976,10 +980,104 @@
     }
     if (postCategoryEl) postCategoryEl.addEventListener("change", syncCategoryFields);
     syncCategoryFields();
+    
+    const categoryEl = document.getElementById("postCategory");
+    const seoTitleFieldEl = document.getElementById("blogSeoTitleField");
+    const seoTitleInputEl = document.getElementById("postSeoTitle");
+    const contentFieldEl = document.getElementById("blogContentField");
+    const contentInputEl = document.getElementById("postContent");
+    const posterInputEl = document.getElementById("postPoster");
+    const gotoInputEl = document.getElementById("postGoto");
+
+    function syncBlogFormUI() {
+      const isBlog = categoryEl && categoryEl.value === "PostBlogs";
+      if (seoTitleFieldEl) seoTitleFieldEl.style.display = isBlog ? "" : "none";
+      if (contentFieldEl) contentFieldEl.style.display = isBlog ? "" : "none";
+      if (gotoInputEl && gotoInputEl.parentElement) {
+        gotoInputEl.parentElement.style.display = isBlog ? "none" : "";
+      }
+      if (posterInputEl) {
+        posterInputEl.placeholder = isBlog ? "https://... (optional poster)" : "https://...";
+      }
+    }
+    if (categoryEl) {
+      categoryEl.addEventListener("change", syncBlogFormUI);
+      syncBlogFormUI();
+    }
+
+    function makeSlug(text) {
+      return String(text || "blog-post")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "blog-post";
+    }
+
+    function escapeHtmlStr(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    async function createStaticBlogPage({ slug, pageTitle, seoTitle, content, poster, dateIso, dateHuman }) {
+      const tplRes = await fetch("blog-template.html?t=" + Date.now(), { cache: "no-store" });
+      if (!tplRes.ok) throw new Error("blog-template.html not found.");
+      let tpl = await tplRes.text();
+
+      const descRaw = content.replace(/\s+/g, " ").trim().slice(0, 155);
+      const canonical = "https://linkzoo.ownowl.app/blog/" + slug + ".html";
+      const finalSeo = seoTitle || pageTitle;
+
+      const posterImg = poster
+        ? '<img class="poster" src="' + escapeHtmlStr(poster) + '" alt="' + escapeHtmlStr(pageTitle) + '" loading="lazy" />'
+        : "";
+      const ogImg = poster
+        ? '<meta property="og:image" content="' + escapeHtmlStr(poster) + '" />'
+        : "";
+      const imgJson = poster
+        ? ',\n    "image": ' + JSON.stringify(poster)
+        : "";
+
+      tpl = tpl
+        .replaceAll("{{SEO_TITLE}}", escapeHtmlStr(finalSeo))
+        .replaceAll("{{SEO_TITLE_JSON}}", finalSeo.replace(/\\/g, "\\\\").replace(/"/g, '\\"'))
+        .replaceAll("{{DESCRIPTION}}", escapeHtmlStr(descRaw))
+        .replaceAll("{{DESCRIPTION_JSON}}", descRaw.replace(/\\/g, "\\\\").replace(/"/g, '\\"'))
+        .replaceAll("{{CANONICAL_URL}}", canonical)
+        .replaceAll("{{OG_IMAGE_TAG}}", ogImg)
+        .replaceAll("{{IMAGE_JSON}}", imgJson)
+        .replaceAll("{{DATE_ISO}}", dateIso)
+        .replaceAll("{{DATE_HUMAN}}", dateHuman)
+        .replaceAll("{{PAGE_TITLE}}", escapeHtmlStr(pageTitle))
+        .replaceAll("{{POSTER_IMG}}", posterImg)
+        .replaceAll("{{CONTENT}}", escapeHtmlStr(content));
+
+      const b64 = btoa(unescape(encodeURIComponent(tpl)));
+      const fileUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/blog/${slug}.html`;
+      const putRes = await fetch(fileUrl, {
+        method: "PUT",
+        headers: {
+          "Authorization": `Bearer ${GH_TOKEN}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: "Create blog page: " + pageTitle,
+          content: b64
+        })
+      });
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || "Failed to create blog/" + slug + ".html");
+      }
+      return "blog/" + slug + ".html";
+    }
+  
     publishBtn.addEventListener("click", async () => {
       if (!isUnlocked) return;
       const category = document.getElementById("postCategory").value;
       const title = document.getElementById("postTitle").value.trim();
+      const blogContent = contentInputEl ? contentInputEl.value.trim() : "";
       const poster = document.getElementById("postPoster").value.trim();
       const gotoUrl = document.getElementById("postGoto").value.trim();
 
@@ -993,7 +1091,7 @@
           return;
         }
       } else {
-        if (!title || !poster || !gotoUrl) {
+        if (category === "PostBlogs") { if (!title || !blogContent) { setMsg(modalMsg, "Please enter a page name and blog content.", "err"); return; } } else if (!title || !poster || !gotoUrl) {
         setMsg(modalMsg, "Please fill Title, Poster link, and GoTo link.", "err");
         return;
       }
@@ -1019,6 +1117,25 @@
           latest.data.blogs.unshift({ title, poster, content: contentVal, tags: tagsArr });
         } else if (category === "PostAPK") {
           latest.data.apks.unshift(item);
+        } else if (category === "PostBlogs") {
+          if (!Array.isArray(latest.data.blogs)) latest.data.blogs = [];
+          const slug = makeSlug(title) + "-" + Date.now().toString(36);
+          const seoTitle = seoTitleInputEl ? seoTitleInputEl.value.trim() : "";
+          const now = new Date();
+          const pagePath = await createStaticBlogPage({
+            slug,
+            pageTitle: title,
+            seoTitle,
+            content: blogContent,
+            poster,
+            dateIso: now.toISOString(),
+            dateHuman: now.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+          });
+          item.slug = slug;
+          item.seoTitle = seoTitle || title;
+          item.content = blogContent;
+          item.goto = pagePath;
+          latest.data.blogs.unshift(item);
         } else {
           latest.data.videos.unshift(item);
         }
@@ -1035,6 +1152,9 @@
         document.getElementById("postTitle").value = "";
         document.getElementById("postPoster").value = "";
         document.getElementById("postGoto").value = "";
+        if (seoTitleInputEl) seoTitleInputEl.value = "";
+        if (contentInputEl) contentInputEl.value = "";
+        syncBlogFormUI();
         setMsg(modalMsg, "Published successfully!", "ok");
         setMsg(actionMsg, `Added "${title}".`, "ok");
       } catch (err) {

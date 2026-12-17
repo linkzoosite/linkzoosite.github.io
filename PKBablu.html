@@ -416,15 +416,15 @@
 <body>
   <div class="shell">
     <!-- LOCK SCREEN -->
-    <div class="lock-card" id="lockScreen" style="position:relative;z-index:20;">
+    <div class="lock-card" id="lockScreen">
       <div class="lock-icon-wrap">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
         </svg>
       </div>
       <h1 class="lock-title">Restricted Access</h1>
-      <p class="lock-sub">Enter passcode to open LinkZoo Studio. 3 wrong tries lock for 5 minutes.</p>
+      <p class="lock-sub">3 attempts allowed. 3 wrong tries lock access for 5 minutes.</p>
 
       <div class="input-wrap">
         <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -432,10 +432,10 @@
           <path d="m21 2-9.6 9.6"/>
           <path d="m15.5 7.5 3 3L22 7l-3-3"/>
         </svg>
-        <input type="password" id="passInput" placeholder="Enter passcode..." autocomplete="current-password" />
+        <input type="password" id="passInput" placeholder="Enter passcode..." autocomplete="off" />
       </div>
 
-      <button type="button" class="btn btn-primary btn-full" id="unlockBtn" style="position:relative;z-index:25;cursor:pointer;touch-action:manipulation;">
+      <button type="button" class="btn btn-primary btn-full" id="unlockBtn">
         <span>Unlock</span>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14"/>
@@ -511,7 +511,7 @@
         <option value="PostMovies">PostMovies</option>
         <option value="PostAPK">PostAPK</option>
         <option value="Postvideos">Postvideos</option>
-          <option value="PostBlogs">PostBlogs</option>
+        <option value="PostBlogs">PostBlogs</option>
       </select>
 
       <label class="field-label" for="postTitle">Title</label>
@@ -541,11 +541,6 @@
           <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
         </svg>
         <input type="url" id="postGoto" placeholder="https://..." />
-        </div>
-        <div id="tagsGroup">
-          <label for="postTags">Hashtags</label>
-          <input type="text" id="postTags" placeholder="e.g. #2026 #hindi #apk #guide" />
-        </div>
       </div>
 
       <button type="button" class="btn btn-primary btn-full" id="publishBtn">
@@ -568,8 +563,8 @@
 
     const MAX_ATTEMPTS = 3;
     const LOCKOUT_MS = 5 * 60 * 1000;
-    const ATTEMPTS_KEY = "lz_v_att_v3";
-    const LOCK_UNTIL_KEY = "lz_v_lock_v3";
+    const ATTEMPTS_KEY = "lz_v_att_v2";
+    const LOCK_UNTIL_KEY = "lz_v_lock_v2";
 
     const lockScreen = document.getElementById("lockScreen");
     const panelScreen = document.getElementById("panelScreen");
@@ -577,21 +572,22 @@
     const unlockBtn = document.getElementById("unlockBtn");
     const lockErr = document.getElementById("lockErr");
 
+    const openModalBtn = document.getElementById("openModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const postModal = document.getElementById("postModal");
+    const publishBtn = document.getElementById("publishBtn");
+    const modalMsg = document.getElementById("modalMsg");
+
+    const postSearch = document.getElementById("postSearch");
+    const filterChips = document.getElementById("filterChips");
+    const actionMsg = document.getElementById("actionMsg");
+    const postList = document.getElementById("postList");
+    const totalSummary = document.getElementById("totalSummary");
+
+    let cachedData = { movies: [], apks: [], videos: [], blogs: [] };
+    let activeFilter = "all";
     let lockTimerInterval = null;
     let isUnlocked = false;
-
-    function showLockError(msg, typeClass = "alert err") {
-      if (!lockErr) return;
-      lockErr.className = typeClass;
-      lockErr.textContent = msg;
-      lockErr.classList.remove("hidden");
-    }
-
-    function hideLockError() {
-      if (!lockErr) return;
-      lockErr.textContent = "";
-      lockErr.classList.add("hidden");
-    }
 
     function getLockUntil() {
       const val = Number(localStorage.getItem(LOCK_UNTIL_KEY) || "0");
@@ -616,9 +612,11 @@
       const lockUntil = getLockUntil();
 
       if (lockUntil > now) {
-        if (passInput) passInput.disabled = true;
-        if (unlockBtn) unlockBtn.disabled = true;
-        showLockError(`Locked for ${formatRemaining(lockUntil - now)} after ${MAX_ATTEMPTS} failed attempts.`, "alert warn");
+        passInput.disabled = true;
+        unlockBtn.disabled = true;
+        lockErr.className = "alert warn";
+        lockErr.textContent = `Locked for ${formatRemaining(lockUntil - now)} after ${MAX_ATTEMPTS} failed attempts.`;
+        lockErr.classList.remove("hidden");
 
         if (!lockTimerInterval) {
           lockTimerInterval = setInterval(() => {
@@ -627,76 +625,12 @@
               lockTimerInterval = null;
               localStorage.removeItem(LOCK_UNTIL_KEY);
               localStorage.removeItem(ATTEMPTS_KEY);
-              if (passInput) passInput.disabled = false;
-              if (unlockBtn) unlockBtn.disabled = false;
-              hideLockError();
-              if (passInput) passInput.focus();
+              passInput.disabled = false;
+              unlockBtn.disabled = false;
+              lockErr.classList.add("hidden");
+              passInput.focus();
             } else {
               syncLockState();
-            }
-          }, 500);
-        }
-        return true;
-      }
-
-      if (lockUntil > 0 && now >= lockUntil) {
-        localStorage.removeItem(LOCK_UNTIL_KEY);
-        localStorage.removeItem(ATTEMPTS_KEY);
-      }
-
-      if (passInput) passInput.disabled = false;
-      if (unlockBtn) unlockBtn.disabled = false;
-      return false;
-    }
-
-    async function handleUnlockAttempt() {
-      if (syncLockState()) return;
-      const entered = passInput ? passInput.value : "";
-
-      if (entered === SECRET_PASSCODE) {
-        isUnlocked = true;
-        localStorage.removeItem(LOCK_UNTIL_KEY);
-        localStorage.removeItem(ATTEMPTS_KEY);
-        if (passInput) passInput.value = "";
-        hideLockError();
-        if (lockScreen) lockScreen.classList.add("hidden");
-        if (panelScreen) panelScreen.classList.remove("hidden");
-        if (typeof loadPosts === "function") {
-          await loadPosts();
-        }
-      } else {
-        const nextAttempts = getFailedAttempts() + 1;
-        if (passInput) passInput.value = "";
-        if (nextAttempts >= MAX_ATTEMPTS) {
-          const until = Date.now() + LOCKOUT_MS;
-          localStorage.setItem(LOCK_UNTIL_KEY, String(until));
-          localStorage.setItem(ATTEMPTS_KEY, String(MAX_ATTEMPTS));
-          syncLockState();
-        } else {
-          localStorage.setItem(ATTEMPTS_KEY, String(nextAttempts));
-          const left = MAX_ATTEMPTS - nextAttempts;
-          showLockError(`Wrong passcode. ${left} attempt${left === 1 ? "" : "s"} left before 5-minute lock.`);
-        }
-      }
-    }
-
-    if (unlockBtn) {
-      unlockBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        handleUnlockAttempt();
-      });
-    }
-
-    if (passInput) {
-      passInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          handleUnlockAttempt();
-        }
-      });
-    }
-
-    syncLockState();
             }
           }, 500);
         }
@@ -811,9 +745,6 @@
       const b = Array.isArray(cachedData.blogs) ? cachedData.blogs.length : 0;
       const cntBlogsEl = document.getElementById("cntBlogs");
       if (cntBlogsEl) cntBlogsEl.textContent = b;
-      const b = cachedData.blogs.length;
-      const cntBlogsEl = document.getElementById("cntBlogs");
-      if (cntBlogsEl) cntBlogsEl.textContent = b;
       const total = m + a + v;
       document.getElementById("cntAll").textContent = total;
       document.getElementById("cntMovies").textContent = m;
@@ -845,7 +776,6 @@
           movies: Array.isArray(parsed.movies) ? parsed.movies : [],
           apks: Array.isArray(parsed.apks) ? parsed.apks : [],
           videos: Array.isArray(parsed.videos) ? parsed.videos : [],
-          blogs: Array.isArray(parsed.blogs) ? parsed.blogs : [],
           blogs: Array.isArray(parsed.blogs) ? parsed.blogs : []
         }
       };
@@ -889,12 +819,11 @@
         ...cachedData.movies.map((item, idx) => ({ bucket: "movies", label: "Movie", index: idx, item })),
         ...cachedData.apks.map((item, idx) => ({ bucket: "apks", label: "APK", index: idx, item })),
         ...cachedData.videos.map((item, idx) => ({ bucket: "videos", label: "Video", index: idx, item })),
-        ...cachedData.blogs.map((item, idx) => ({ bucket: "blogs", label: "Blog", index: idx, item }))
+        ...(Array.isArray(cachedData.blogs) ? cachedData.blogs : []).map((item, idx) => ({ bucket: "blogs", label: "Blog", index: idx, item }))
       ].filter(entry => {
         if (activeFilter !== "all" && entry.bucket !== activeFilter) return false;
         if (!q) return true;
-        const tagTxt = Array.isArray(entry.item.tags) ? entry.item.tags.join(" ") : (entry.item.tags || "");
-        const hay = `${entry.item.title || ""} ${entry.label} ${entry.item.goto || ""} ${entry.item.content || ""} ${tagTxt}`.toLowerCase();
+        const hay = `${entry.item.title || ""} ${entry.label} ${entry.item.goto || ""}`.toLowerCase();
         return hay.includes(q);
       });
 
@@ -910,8 +839,7 @@
 
         const img = document.createElement("img");
         img.className = "post-thumb";
-        const rawImg = entry.item.poster || entry.item.image || "";
-        if (rawImg) { img.src = rawImg; img.style.display = ""; } else { img.style.display = "none"; }
+        img.src = entry.item.poster || entry.item.image || "";
         img.alt = entry.item.title || "Post";
         img.loading = "lazy";
 
@@ -928,8 +856,7 @@
 
         const linkEl = document.createElement("div");
         linkEl.className = "post-link";
-        const bTags = Array.isArray(entry.item.tags) ? entry.item.tags.join(" ") : (entry.item.tags || "");
-        linkEl.textContent = entry.item.goto || entry.item.url || (bTags ? bTags : "Blog Post");
+        linkEl.textContent = entry.item.goto || entry.item.url || "";
 
         metaBox.appendChild(badge);
         metaBox.appendChild(titleEl);
@@ -949,13 +876,7 @@
 
         const openLink = document.createElement("a");
         openLink.className = "menu-item";
-        if (entry.bucket === "blogs") {
-          openLink.href = "blogs.html";
-          openLink.textContent = "Open Blog";
-        } else {
-          openLink.href = entry.item.goto || entry.item.url || "#";
-          openLink.textContent = "Open Link";
-        }
+        openLink.href = entry.item.goto || entry.item.url || "#";
         openLink.target = "_blank";
         openLink.rel = "noopener noreferrer";
         openLink.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Open Link</span>`;
@@ -1029,18 +950,6 @@
 
     postSearch.addEventListener("input", renderPostsList);
 
-    const postCategoryEl = document.getElementById("postCategory");
-    const blogContentGroup = document.getElementById("blogContentGroup");
-    const gotoGroup = document.getElementById("gotoGroup");
-    const postContentEl = document.getElementById("postContent");
-    const postTagsEl = document.getElementById("postTags");
-    function syncCategoryFields() {
-      const isBlog = postCategoryEl && postCategoryEl.value === "PostBlogs";
-      if (blogContentGroup) blogContentGroup.style.display = isBlog ? "" : "none";
-      if (gotoGroup) gotoGroup.style.display = isBlog ? "none" : "";
-    }
-    if (postCategoryEl) postCategoryEl.addEventListener("change", syncCategoryFields);
-    syncCategoryFields();
     
     const categoryEl = document.getElementById("postCategory");
     const seoTitleFieldEl = document.getElementById("blogSeoTitleField");
@@ -1142,17 +1051,7 @@
       const poster = document.getElementById("postPoster").value.trim();
       const gotoUrl = document.getElementById("postGoto").value.trim();
 
-      const isBlog = category === "PostBlogs";
-      const contentVal = postContentEl ? postContentEl.value.trim() : "";
-      const tagsRaw = postTagsEl ? postTagsEl.value.trim() : "";
-      const tagsArr = tagsRaw ? tagsRaw.split(/[\s,]+/).map(t => t.trim()).filter(Boolean).map(t => t.startsWith("#") ? t : "#" + t) : [];
-      if (isBlog) {
-        if (!title || !contentVal) {
-          setMsg(modalMsg, "Please enter blog name and content.", "err");
-          return;
-        }
-      } else {
-        if (category === "PostBlogs") { if (!title || !blogContent) { setMsg(modalMsg, "Please enter a page name and blog content.", "err"); return; } } else if (!title || !poster || !gotoUrl) {
+      if (category === "PostBlogs") { if (!title || !blogContent) { setMsg(modalMsg, "Please enter a page name and blog content.", "err"); return; } } else if (!title || !poster || !gotoUrl) {
         setMsg(modalMsg, "Please fill Title, Poster link, and GoTo link.", "err");
         return;
       }
@@ -1164,18 +1063,13 @@
         const latest = await fetchDataJson();
         const item = {
           title,
-          poster,
-          tags: tagsArr,
-          ...(isBlog ? { content: contentVal } : {}),
-          goto: gotoUrl,
+          ...(poster ? { poster } : {}),
+          ...(gotoUrl ? { goto: gotoUrl } : {}),
           addedAt: new Date().toISOString()
         };
 
         if (category === "PostMovies") {
           latest.data.movies.unshift(item);
-        } else if (category === "PostBlogs") {
-          if (!Array.isArray(latest.data.blogs)) latest.data.blogs = [];
-          latest.data.blogs.unshift({ title, poster, content: contentVal, tags: tagsArr });
         } else if (category === "PostAPK") {
           latest.data.apks.unshift(item);
         } else if (category === "PostBlogs") {
@@ -1224,32 +1118,6 @@
         publishBtn.disabled = false;
       }
     });
-  
-    (function() {
-      const box = document.getElementById("lzDebugBox");
-      function showDiag(msg) {
-        if (!box) return;
-        box.style.display = "block";
-        const time = new Date().toLocaleTimeString();
-        box.innerHTML += "[" + time + "] " + String(msg).replace(/[<>&]/g, c => ({ "<":"&lt;", ">":"&gt;", "&":"&amp;" }[c])) + "<br>";
-      }
-      window.addEventListener("error", (e) => {
-        showDiag("JS Error: " + e.message + " @ line " + e.lineno);
-      });
-      window.addEventListener("unhandledrejection", (e) => {
-        showDiag("Promise Rejection: " + (e.reason && e.reason.message ? e.reason.message : e.reason));
-      });
-      document.addEventListener("click", (e) => {
-        const btn = e.target && e.target.closest ? e.target.closest("#unlockBtn, button") : null;
-        if (btn && btn.id === "unlockBtn") {
-          const inp = document.getElementById("passInput");
-          const locked = localStorage.getItem("lz_v_lock_v3") || localStorage.getItem("lz_v_lock_v2");
-          showDiag("Unlock tapped | disabled=" + btn.disabled + " | len=" + (inp ? inp.value.length : -1) + " | lockKey=" + (locked || "none"));
-        }
-      }, true);
-    })();
-  
-</script>
-<div id="lzDebugBox" style="position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;background:rgba(15,23,42,0.96);color:#fde68a;border:1px solid rgba(251,191,36,0.45);border-radius:10px;padding:10px 12px;font-family:monospace;font-size:12px;line-height:1.45;max-height:150px;overflow:auto;display:none;"></div>
+  </script>
 </body>
 </html>

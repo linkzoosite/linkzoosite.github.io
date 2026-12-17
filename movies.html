@@ -29,7 +29,7 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
     }
-    .brand-box { display: flex; align-items: center; gap: 12px; color: inherit; }
+    .brand-box { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
     .logo-img { width: 38px; height: 38px; border-radius: 10px; display: block; }
     .brand-name { font-size: 1.25rem; font-weight: 700; }
     .brand-sub { font-size: 0.8rem; color: var(--muted); }
@@ -57,6 +57,7 @@
       padding: 8px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 600;
     }
     .watch-btn:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+    .empty-msg { grid-column: 1 / -1; color: var(--muted); font-size: 0.9rem; padding: 16px 0; }
     footer {
       margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border);
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 0.82rem; color: var(--muted);
@@ -69,65 +70,22 @@
 <body>
   <div class="wrap">
     <header class="topbar">
-      <div class="brand-box">
+      <a href="/" class="brand-box">
         <img class="logo-img" src="/favicon.svg" alt="MovieLink Logo" />
         <div>
           <div class="brand-name">MovieLink by LinkZoo</div>
           <div class="brand-sub">Movies &amp; Series Directory</div>
         </div>
-      </div>
+      </a>
       <input id="searchBox" class="search-input" type="search" placeholder="Search movies or series..." />
     </header>
 
-    <div class="movie-grid">
-      <article class="movie-card" data-search="bad day 2026 hindi english web-dl">
-        <img class="poster" src="https://i.ibb.co.com/LzyqhFTx/poster-ing5ce2233331dd43.jpg" alt="Bad Day (2026)" loading="lazy" />
-        <div class="movie-body">
-          <div>
-            <h3 class="movie-title">Bad Day (2026)</h3>
-            <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
-          </div>
-          <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_xj6kbs5cqgttfqjih4zssm6fjy" target="_blank" rel="noopener noreferrer">Watch Now</a>
-        </div>
-      </article>
-
-      <article class="movie-card" data-search="the man with the bag 2026 hindi english web-dl">
-        <img class="poster" src="https://i.ibb.co.com/7ddwv7KP/poster-ingf2abe325a68c0c.jpg" alt="The Man with the Bag (2026)" loading="lazy" />
-        <div class="movie-body">
-          <div>
-            <h3 class="movie-title">The Man with the Bag (2026)</h3>
-            <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
-          </div>
-          <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_afwcofxnrz544nylhsybflt6aa" target="_blank" rel="noopener noreferrer">Watch Now</a>
-        </div>
-      </article>
-
-      <article class="movie-card" data-search="hit the second case 2022 hit 2 hindi english web-dl">
-        <img class="poster" src="https://i.ibb.co.com/My2Ghs70/poster-ing5bd2ad93f0c749.jpg" alt="HIT: The Second Case (2022)" loading="lazy" />
-        <div class="movie-body">
-          <div>
-            <h3 class="movie-title">HIT: The Second Case (2022)</h3>
-            <p class="movie-meta">WEB-DL • Dual [Hindi-English]</p>
-          </div>
-          <a class="watch-btn" href="https://enesha.movielinkbd.cx/movie/mKs_buhpjoiju44hegqyrp5f7j2e2q" target="_blank" rel="noopener noreferrer">Watch Now</a>
-        </div>
-      </article>
-
-      <article class="movie-card" data-search="batwoman 2019 series s02 ep 01-18 completed english web-dl">
-        <img class="poster" src="https://i.ibb.co.com/JW8GPQ9F/poster-9clgpw1797429696.jpg" alt="Batwoman (2019)" loading="lazy" />
-        <div class="movie-body">
-          <div>
-            <h3 class="movie-title">Batwoman (2019)</h3>
-            <p class="movie-meta">Series • S02 [Ep 01-18] • WEB-DL</p>
-          </div>
-          <a class="watch-btn" href="https://enesha.movielinkbd.cx/series/mKs_i4yldlyv73v57hsvjyircyfwbe" target="_blank" rel="noopener noreferrer">Watch Now</a>
-        </div>
-      </article>
-    </div>
+    <div id="movieGrid" class="movie-grid"></div>
 
     <footer>
       <div>MovieLink by LinkZoo</div>
       <div class="footer-links">
+        <a href="/">Home</a>
         <a href="/apks">APK Link</a>
         <a href="/about">About</a>
         <a href="/privacy">Privacy</a>
@@ -135,16 +93,68 @@
       </div>
     </footer>
   </div>
+
   <script>
-    const searchBox = document.getElementById('searchBox');
-    const cards = document.querySelectorAll('.movie-card');
-    searchBox.addEventListener('input', () => {
+    const gridEl = document.getElementById("movieGrid");
+    const searchBox = document.getElementById("searchBox");
+    let allMovies = [];
+
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderMovies(list) {
+      if (!list.length) {
+        gridEl.innerHTML = `<div class="empty-msg">No movies or series found.</div>`;
+        return;
+      }
+      gridEl.innerHTML = list.map(item => {
+        const title = esc(item.title || "Untitled");
+        const poster = esc(item.poster || item.image || "/favicon.svg");
+        const meta = esc(item.meta || "Featured");
+        const href = esc(item.goto || item.url || "#");
+        return `
+          <article class="movie-card">
+            <img class="poster" src="${poster}" alt="${title}" loading="lazy" />
+            <div class="movie-body">
+              <div>
+                <h3 class="movie-title">${title}</h3>
+                <p class="movie-meta">${meta}</p>
+              </div>
+              <a class="watch-btn" href="${href}" target="_blank" rel="noopener noreferrer">Watch Now</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    searchBox.addEventListener("input", () => {
       const q = searchBox.value.trim().toLowerCase();
-      cards.forEach(c => {
-        const txt = (c.textContent + ' ' + (c.dataset.search || '')).toLowerCase();
-        c.style.display = !q || txt.includes(q) ? '' : 'none';
-      });
+      if (!q) {
+        renderMovies(allMovies);
+        return;
+      }
+      const filtered = allMovies.filter(m =>
+        `${m.title || ""} ${m.meta || ""}`.toLowerCase().includes(q)
+      );
+      renderMovies(filtered);
     });
+
+    async function initMovies() {
+      try {
+        const res = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("Failed to load data.json");
+        const data = await res.json();
+        allMovies = Array.isArray(data.movies) ? data.movies : [];
+        renderMovies(allMovies);
+      } catch (err) {
+        gridEl.innerHTML = `<div class="empty-msg">Could not load movies right now.</div>`;
+      }
+    }
+
+    initMovies();
   </script>
 </body>
 </html>

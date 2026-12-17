@@ -29,7 +29,7 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
     }
-    .brand-box { display: flex; align-items: center; gap: 12px; color: inherit; }
+    .brand-box { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
     .logo-img { width: 38px; height: 38px; border-radius: 10px; display: block; }
     .brand-name { font-size: 1.25rem; font-weight: 700; }
     .brand-sub { font-size: 0.8rem; color: var(--muted); }
@@ -54,6 +54,7 @@
       border: 1px solid var(--border); padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; font-weight: 600;
     }
     .apk-btn:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+    .empty-msg { grid-column: 1 / -1; color: var(--muted); font-size: 0.9rem; padding: 16px 0; }
     footer {
       margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border);
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 0.82rem; color: var(--muted);
@@ -66,39 +67,22 @@
 <body>
   <div class="wrap">
     <header class="topbar">
-      <div class="brand-box">
+      <a href="/" class="brand-box">
         <img class="logo-img" src="/favicon.svg" alt="APK Link Logo" />
         <div>
           <div class="brand-name">APK Link by LinkZoo</div>
           <div class="brand-sub">Android Packages Directory</div>
         </div>
-      </div>
+      </a>
       <input id="searchBox" class="search-input" type="search" placeholder="Search APKs..." />
     </header>
 
-    <div class="apk-grid">
-      <article class="apk-card" data-search="termux terminal emulator f-droid android apk">
-        <img class="apk-icon" src="https://i.ibb.co.com/WNjPdfxj/icon-7j-MZ7-XD80oeucm-GEa-Twkt-IRZex-Lt-GWv-Jf-Kd-VD6-Wu2-SI.png" alt="Termux Icon" loading="lazy" />
-        <div>
-          <h3 class="apk-title">Termux</h3>
-          <p class="apk-meta">Terminal Emulator • F-Droid</p>
-          <a class="apk-btn" href="https://f-droid.org/en/packages/com.termux/" target="_blank" rel="noopener noreferrer">Get APK</a>
-        </div>
-      </article>
-
-      <article class="apk-card" data-search="bandlab music studio audio creation android apk softonic">
-        <img class="apk-icon" src="https://i.ibb.co.com/Kjk8f7mh/bandlab-icon.webp" alt="BandLab Icon" loading="lazy" />
-        <div>
-          <h3 class="apk-title">BandLab</h3>
-          <p class="apk-meta">Music Studio • v11.38.2</p>
-          <a class="apk-btn" href="https://bandlab.en.softonic.com/android" target="_blank" rel="noopener noreferrer">Get APK</a>
-        </div>
-      </article>
-    </div>
+    <div id="apkGrid" class="apk-grid"></div>
 
     <footer>
       <div>APK Link by LinkZoo</div>
       <div class="footer-links">
+        <a href="/">Home</a>
         <a href="/movies">MovieLink</a>
         <a href="/about">About</a>
         <a href="/privacy">Privacy</a>
@@ -106,16 +90,66 @@
       </div>
     </footer>
   </div>
+
   <script>
-    const searchBox = document.getElementById('searchBox');
-    const cards = document.querySelectorAll('.apk-card');
-    searchBox.addEventListener('input', () => {
+    const gridEl = document.getElementById("apkGrid");
+    const searchBox = document.getElementById("searchBox");
+    let allApks = [];
+
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderApks(list) {
+      if (!list.length) {
+        gridEl.innerHTML = `<div class="empty-msg">No APKs found.</div>`;
+        return;
+      }
+      gridEl.innerHTML = list.map(item => {
+        const title = esc(item.title || "Untitled APK");
+        const icon = esc(item.poster || item.image || "/favicon.svg");
+        const meta = esc(item.meta || "Android Package");
+        const href = esc(item.goto || item.url || "#");
+        return `
+          <article class="apk-card">
+            <img class="apk-icon" src="${icon}" alt="${title} Icon" loading="lazy" />
+            <div>
+              <h3 class="apk-title">${title}</h3>
+              <p class="apk-meta">${meta}</p>
+              <a class="apk-btn" href="${href}" target="_blank" rel="noopener noreferrer">Get APK</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    searchBox.addEventListener("input", () => {
       const q = searchBox.value.trim().toLowerCase();
-      cards.forEach(c => {
-        const txt = (c.textContent + ' ' + (c.dataset.search || '')).toLowerCase();
-        c.style.display = !q || txt.includes(q) ? '' : 'none';
-      });
+      if (!q) {
+        renderApks(allApks);
+        return;
+      }
+      const filtered = allApks.filter(a =>
+        `${a.title || ""} ${a.meta || ""}`.toLowerCase().includes(q)
+      );
+      renderApks(filtered);
     });
+
+    async function initApks() {
+      try {
+        const res = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("Failed to load data.json");
+        const data = await res.json();
+        allApks = Array.isArray(data.apks) ? data.apks : [];
+        renderApks(allApks);
+      } catch (err) {
+        gridEl.innerHTML = `<div class="empty-msg">Could not load APKs right now.</div>`;
+      }
+    }
+
+    initApks();
   </script>
 </body>
 </html>

@@ -543,6 +543,15 @@
         <input type="url" id="postGoto" placeholder="https://..." />
       </div>
 
+      
+        <div class="field" id="lzSeoTitleWrap" style="display:none;margin-top:12px;">
+          <label for="postSeoTitle">SEO Title (hidden on page, for Google bot)</label>
+          <input type="text" id="postSeoTitle" placeholder="e.g. Best Android Apps 2026 | LinkZoo" />
+        </div>
+        <div class="field" id="lzBlogContentWrap" style="display:none;margin-top:12px;">
+          <label for="postContent">Blog Content</label>
+          <textarea id="postContent" rows="6" placeholder="Write your full blog post here..." style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:inherit;resize:vertical;"></textarea>
+        </div>
       <button type="button" class="btn btn-primary btn-full" id="publishBtn">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M22 2 11 13"/>
@@ -1118,6 +1127,118 @@
         publishBtn.disabled = false;
       }
     });
-  </script>
+  
+    (function() {
+      const catSelect = document.getElementById("postCategory");
+      const seoWrap = document.getElementById("lzSeoTitleWrap");
+      const contentWrap = document.getElementById("lzBlogContentWrap");
+      const seoInput = document.getElementById("postSeoTitle");
+      const contentInput = document.getElementById("postContent");
+      const posterInput = document.getElementById("postPoster");
+      const gotoInput = document.getElementById("postGoto");
+      const gotoWrap = gotoInput ? gotoInput.closest(".field, div") : null;
+
+      function lzSyncBlogFields() {
+        const isBlog = !!(catSelect && catSelect.value === "PostBlogs");
+        if (seoWrap) seoWrap.style.display = isBlog ? "" : "none";
+        if (contentWrap) contentWrap.style.display = isBlog ? "" : "none";
+        if (gotoWrap && gotoWrap !== seoWrap && gotoWrap !== contentWrap) {
+          gotoWrap.style.display = isBlog ? "none" : "";
+        }
+        if (posterInput) {
+          posterInput.placeholder = isBlog ? "https://... (optional poster)" : "https://...";
+        }
+      }
+
+      if (catSelect) {
+        catSelect.addEventListener("change", lzSyncBlogFields);
+      }
+      document.addEventListener("click", () => setTimeout(lzSyncBlogFields, 10), true);
+      setTimeout(lzSyncBlogFields, 50);
+
+      window.lzMakeSlug = function(text) {
+        return String(text || "blog-post")
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "blog-post";
+      };
+
+      window.lzEscapeHtml = function(s) {
+        return String(s || "").replace(/[&<>"']/g, m => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      };
+
+      window.lzPublishStaticBlog = async function({ title, seoTitle, content, poster }) {
+        const tplRes = await fetch("blog-template.html?t=" + Date.now(), { cache: "no-store" });
+        if (!tplRes.ok) throw new Error("blog-template.html not found on server.");
+        let tpl = await tplRes.text();
+
+        const slug = window.lzMakeSlug(title) + "-" + Date.now().toString(36);
+        const now = new Date();
+        const dateIso = now.toISOString();
+        const dateHuman = now.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+        const finalSeo = (seoTitle && seoTitle.trim()) ? seoTitle.trim() : title.trim();
+        const descRaw = content.replace(/\s+/g, " ").trim().slice(0, 155);
+        const canonical = "https://linkzoo.ownowl.app/blog/" + slug + ".html";
+
+        const posterImg = poster
+          ? '<img class="poster" src="' + window.lzEscapeHtml(poster) + '" alt="' + window.lzEscapeHtml(title) + '" loading="lazy" />'
+          : "";
+        const ogImg = poster
+          ? '<meta property="og:image" content="' + window.lzEscapeHtml(poster) + '" />'
+          : "";
+        const imgJson = poster
+          ? ',\n    "image": ' + JSON.stringify(poster)
+          : "";
+
+        tpl = tpl
+          .replaceAll("{{SEO_TITLE}}", window.lzEscapeHtml(finalSeo))
+          .replaceAll("{{SEO_TITLE_JSON}}", finalSeo.replace(/\\/g, "\\\\").replace(/"/g, '\\"'))
+          .replaceAll("{{DESCRIPTION}}", window.lzEscapeHtml(descRaw))
+          .replaceAll("{{DESCRIPTION_JSON}}", descRaw.replace(/\\/g, "\\\\").replace(/"/g, '\\"'))
+          .replaceAll("{{CANONICAL_URL}}", canonical)
+          .replaceAll("{{OG_IMAGE_TAG}}", ogImg)
+          .replaceAll("{{IMAGE_JSON}}", imgJson)
+          .replaceAll("{{DATE_ISO}}", dateIso)
+          .replaceAll("{{DATE_HUMAN}}", dateHuman)
+          .replaceAll("{{PAGE_TITLE}}", window.lzEscapeHtml(title))
+          .replaceAll("{{POSTER_IMG}}", posterImg)
+          .replaceAll("{{CONTENT}}", window.lzEscapeHtml(content));
+
+        const b64 = btoa(unescape(encodeURIComponent(tpl)));
+        const fileUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/blog/${slug}.html`;
+        const putRes = await fetch(fileUrl, {
+          method: "PUT",
+          headers: {
+            "Authorization": `Bearer ${GH_TOKEN}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: "Create static blog page: " + title,
+            content: b64
+          })
+        });
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || "Failed to create blog/" + slug + ".html");
+        }
+
+        if (seoInput) seoInput.value = "";
+        if (contentInput) contentInput.value = "";
+        return {
+          title,
+          seoTitle: finalSeo,
+          content,
+          slug,
+          goto: "blog/" + slug + ".html",
+          ...(poster ? { poster } : {})
+        };
+      };
+    })();
+  
+</script>
 </body>
 </html>

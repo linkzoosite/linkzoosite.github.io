@@ -22,16 +22,31 @@
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       padding: 24px 16px 60px;
+      min-height: 100vh;
     }
     .box {
-      max-width: 540px;
+      max-width: 520px;
       margin: 0 auto;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px;
     }
-    h1 { font-size: 1.15rem; margin-bottom: 14px; }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 1.15rem; }
+    h2 { font-size: 1.05rem; }
+    .sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
     label {
       display: block;
       font-size: 0.82rem;
@@ -56,6 +71,47 @@
       border: none;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .open-modal-btn {
+      margin-top: 0;
+      width: auto;
+      padding: 9px 16px;
+      font-size: 0.85rem;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .close-btn {
+      margin-top: 0;
+      width: auto;
+      padding: 6px 11px;
+      background: #1a202c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
     .msg {
       margin-top: 12px;
       font-size: 0.85rem;
@@ -64,7 +120,7 @@
     }
     .ok { color: var(--ok); }
     .err { color: var(--err); }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -77,7 +133,11 @@
   </div>
 
   <div class="box hidden" id="panelScreen">
-    <h1>Publish Item</h1>
+    <div class="top-bar">
+      <h1>LinkZoo Publisher</h1>
+      <button type="button" class="open-modal-btn" id="openModalBtn">+ Post</button>
+    </div>
+    <p class="sub">Open the post modal to add items directly into <code>data.json</code>.</p>
 
     <label for="ghOwner">GitHub Owner</label>
     <input type="text" id="ghOwner" value="linkzoosite" />
@@ -88,26 +148,35 @@
     <label for="ghToken">GitHub Token (session only)</label>
     <input type="password" id="ghToken" placeholder="Paste fine-grained token..." autocomplete="off" />
 
-    <label for="itemType">Category</label>
-    <select id="itemType">
-      <option value="movie">Movie / Series</option>
-      <option value="apk">Android APK</option>
-    </select>
-
-    <label for="itemTitle">Title</label>
-    <input type="text" id="itemTitle" placeholder="e.g. Sample Movie (2026)" />
-
-    <label for="itemMeta">Meta Info</label>
-    <input type="text" id="itemMeta" placeholder="e.g. WEB-DL • Dual [Hindi-English] or v1.0 • F-Droid" />
-
-    <label for="itemImage">Poster / Icon URL</label>
-    <input type="url" id="itemImage" placeholder="https://..." />
-
-    <label for="itemUrl">Destination URL</label>
-    <input type="url" id="itemUrl" placeholder="https://..." />
-
-    <button type="button" id="publishBtn">Publish to data.json</button>
     <div class="msg hidden" id="statusMsg"></div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="postModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Create Post</h2>
+        <button type="button" class="close-btn" id="closeModalBtn">Close</button>
+      </div>
+
+      <label for="postCategory">Select Type</label>
+      <select id="postCategory">
+        <option value="PostMovies">PostMovies</option>
+        <option value="PostAPK">PostAPK</option>
+        <option value="Postvideos">Postvideos</option>
+      </select>
+
+      <label for="postTitle">Title</label>
+      <input type="text" id="postTitle" placeholder="Enter title..." />
+
+      <label for="postPoster">Poster link</label>
+      <input type="url" id="postPoster" placeholder="https://..." />
+
+      <label for="postGoto">GoTo link</label>
+      <input type="url" id="postGoto" placeholder="https://..." />
+
+      <button type="button" id="publishBtn">Publish</button>
+      <div class="msg hidden" id="modalMsg"></div>
+    </div>
   </div>
 
   <script>
@@ -118,8 +187,13 @@
     const passInput = document.getElementById("passInput");
     const unlockBtn = document.getElementById("unlockBtn");
     const lockErr = document.getElementById("lockErr");
+
+    const openModalBtn = document.getElementById("openModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const postModal = document.getElementById("postModal");
     const publishBtn = document.getElementById("publishBtn");
     const statusMsg = document.getElementById("statusMsg");
+    const modalMsg = document.getElementById("modalMsg");
 
     unlockBtn.addEventListener("click", () => {
       if (passInput.value === SECRET_PASSCODE) {
@@ -129,6 +203,15 @@
       } else {
         lockErr.classList.remove("hidden");
       }
+    });
+
+    openModalBtn.addEventListener("click", () => {
+      modalMsg.classList.add("hidden");
+      postModal.classList.remove("hidden");
+    });
+
+    closeModalBtn.addEventListener("click", () => {
+      postModal.classList.add("hidden");
     });
 
     function toBase64Utf8(str) {
@@ -150,29 +233,32 @@
       return new TextDecoder().decode(bytes);
     }
 
-    function setStatus(text, isError = false) {
-      statusMsg.textContent = text;
-      statusMsg.className = "msg " + (isError ? "err" : "ok");
-      statusMsg.classList.remove("hidden");
+    function setMsg(el, text, isError = false) {
+      el.textContent = text;
+      el.className = "msg " + (isError ? "err" : "ok");
+      el.classList.remove("hidden");
     }
 
     publishBtn.addEventListener("click", async () => {
       const owner = document.getElementById("ghOwner").value.trim();
       const repo = document.getElementById("ghRepo").value.trim();
       const token = document.getElementById("ghToken").value.trim();
-      const type = document.getElementById("itemType").value;
-      const title = document.getElementById("itemTitle").value.trim();
-      const meta = document.getElementById("itemMeta").value.trim();
-      const image = document.getElementById("itemImage").value.trim();
-      const url = document.getElementById("itemUrl").value.trim();
+      const category = document.getElementById("postCategory").value;
+      const title = document.getElementById("postTitle").value.trim();
+      const poster = document.getElementById("postPoster").value.trim();
+      const gotoUrl = document.getElementById("postGoto").value.trim();
 
-      if (!owner || !repo || !token || !title || !meta || !image || !url) {
-        setStatus("Please fill in all fields.", true);
+      if (!owner || !repo || !token) {
+        setMsg(modalMsg, "Enter GitHub Owner, Repository, and Token first.", true);
+        return;
+      }
+      if (!title || !poster || !gotoUrl) {
+        setMsg(modalMsg, "Please fill Title, Poster link, and GoTo link.", true);
         return;
       }
 
       publishBtn.disabled = true;
-      setStatus("Publishing...");
+      setMsg(modalMsg, "Publishing...");
 
       const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json`;
       const headers = {
@@ -183,7 +269,7 @@
 
       try {
         let sha = null;
-        let dataObj = { movies: [], apks: [] };
+        let dataObj = { movies: [], apks: [], videos: [] };
 
         const getRes = await fetch(apiUrl, { headers });
         if (getRes.ok) {
@@ -193,28 +279,30 @@
           const parsed = JSON.parse(decoded);
           dataObj = {
             movies: Array.isArray(parsed.movies) ? parsed.movies : [],
-            apks: Array.isArray(parsed.apks) ? parsed.apks : []
+            apks: Array.isArray(parsed.apks) ? parsed.apks : [],
+            videos: Array.isArray(parsed.videos) ? parsed.videos : []
           };
         } else if (getRes.status !== 404) {
           throw new Error(`Failed to read data.json (${getRes.status})`);
         }
 
-        const newItem = {
+        const item = {
           title,
-          meta,
-          image,
-          url,
+          poster,
+          goto: gotoUrl,
           addedAt: new Date().toISOString()
         };
 
-        if (type === "movie") {
-          dataObj.movies.unshift(newItem);
+        if (category === "PostMovies") {
+          dataObj.movies.unshift(item);
+        } else if (category === "PostAPK") {
+          dataObj.apks.unshift(item);
         } else {
-          dataObj.apks.unshift(newItem);
+          dataObj.videos.unshift(item);
         }
 
         const payload = {
-          message: `Add ${type}: ${title}`,
+          message: `${category}: ${title}`,
           content: toBase64Utf8(JSON.stringify(dataObj, null, 2)),
           ...(sha ? { sha } : {})
         };
@@ -230,13 +318,13 @@
           throw new Error(errData.message || `Publish failed (${putRes.status})`);
         }
 
-        document.getElementById("itemTitle").value = "";
-        document.getElementById("itemMeta").value = "";
-        document.getElementById("itemImage").value = "";
-        document.getElementById("itemUrl").value = "";
-        setStatus("Published to data.json! GitHub Pages will update shortly.");
+        document.getElementById("postTitle").value = "";
+        document.getElementById("postPoster").value = "";
+        document.getElementById("postGoto").value = "";
+        setMsg(modalMsg, "Published successfully!");
+        setMsg(statusMsg, `Last published: ${title} (${category})`);
       } catch (err) {
-        setStatus(err.message || "Unexpected error.", true);
+        setMsg(modalMsg, err.message || "Error publishing.", true);
       } finally {
         publishBtn.disabled = false;
       }

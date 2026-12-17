@@ -35,7 +35,6 @@
     }
     .top-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
@@ -43,12 +42,6 @@
     }
     h1 { font-size: 1.18rem; }
     h2 { font-size: 1.05rem; }
-    .sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.5;
-      margin-bottom: 12px;
-    }
     label {
       display: block;
       font-size: 0.82rem;
@@ -76,46 +69,17 @@
     .btn-sm {
       margin-top: 0;
       width: auto;
-      padding: 8px 14px;
-      font-size: 0.84rem;
+      padding: 9px 15px;
+      font-size: 0.85rem;
     }
-    .btn-ghost {
-      margin-top: 0;
-      width: auto;
-      padding: 8px 13px;
-      font-size: 0.84rem;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-weight: 600;
-    }
-    .btn-ghost.active {
-      background: var(--accent);
-      color: var(--bg);
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin: 14px 0 18px;
-      flex-wrap: wrap;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-    }
-    .manage-toolbar {
+    .toolbar {
       display: flex;
       gap: 10px;
       align-items: center;
       margin-bottom: 14px;
-      flex-wrap: wrap;
     }
-    .manage-toolbar input {
+    .toolbar input {
       flex: 1;
-      min-width: 200px;
     }
     .post-list {
       display: flex;
@@ -248,13 +212,18 @@
       font-size: 0.82rem;
     }
     .msg {
-      margin-top: 12px;
+      margin-bottom: 12px;
       font-size: 0.85rem;
       line-height: 1.45;
       word-break: break-word;
     }
     .ok { color: var(--ok); }
     .err { color: var(--err); }
+    .empty-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 12px 0;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -264,7 +233,7 @@
     <label for="passInput">Enter passcode</label>
     <input type="password" id="passInput" autocomplete="off" />
     <button type="button" id="unlockBtn">Continue</button>
-    <div class="msg err hidden" id="lockErr">Invalid code.</div>
+    <div class="msg err hidden" id="lockErr" style="margin-top:12px;margin-bottom:0;">Invalid code.</div>
   </div>
 
   <div class="box hidden" id="panelScreen">
@@ -273,38 +242,12 @@
       <button type="button" class="btn-sm" id="openModalBtn">+ Post</button>
     </div>
 
-    <div class="grid-2">
-      <div>
-        <label for="ghOwner">GitHub Owner</label>
-        <input type="text" id="ghOwner" value="linkzoosite" />
-      </div>
-      <div>
-        <label for="ghRepo">GitHub Repository</label>
-        <input type="text" id="ghRepo" value="linkzoosite.github.io" />
-      </div>
+    <div class="toolbar">
+      <input type="search" id="postSearch" placeholder="Search posts..." />
     </div>
 
-    <label for="ghToken">GitHub Token (session only)</label>
-    <input type="password" id="ghToken" placeholder="Paste fine-grained token..." autocomplete="off" />
-
-    <div class="tabs">
-      <button type="button" class="btn-ghost active" id="tabPublish">Overview</button>
-      <button type="button" class="btn-ghost" id="tabManage">Manage Posts</button>
-    </div>
-
-    <div id="overviewView">
-      <p class="sub">Use <strong>+ Post</strong> to publish new items or switch to <strong>Manage Posts</strong> to search and delete existing posts.</p>
-      <div class="msg hidden" id="statusMsg"></div>
-    </div>
-
-    <div id="manageView" class="hidden">
-      <div class="manage-toolbar">
-        <input type="search" id="manageSearch" placeholder="Search posts by title or type..." />
-        <button type="button" class="btn-ghost" id="refreshPostsBtn">Reload</button>
-      </div>
-      <div class="msg hidden" id="manageMsg"></div>
-      <div class="post-list" id="postList"></div>
-    </div>
+    <div class="msg hidden" id="actionMsg"></div>
+    <div class="post-list" id="postList"></div>
   </div>
 
   <div class="modal-backdrop hidden" id="postModal">
@@ -331,12 +274,15 @@
       <input type="url" id="postGoto" placeholder="https://..." />
 
       <button type="button" id="publishBtn">Publish</button>
-      <div class="msg hidden" id="modalMsg"></div>
+      <div class="msg hidden" id="modalMsg" style="margin-top:12px;margin-bottom:0;"></div>
     </div>
   </div>
 
   <script>
     const SECRET_PASSCODE = "ChangeThisPasscode123";
+    const GH_OWNER = "linkzoosite";
+    const GH_REPO = "linkzoosite.github.io";
+    const GH_TOKEN = "PASTE_YOUR_GITHUB_TOKEN_HERE";
 
     const lockScreen = document.getElementById("lockScreen");
     const panelScreen = document.getElementById("panelScreen");
@@ -344,49 +290,27 @@
     const unlockBtn = document.getElementById("unlockBtn");
     const lockErr = document.getElementById("lockErr");
 
-    const tabPublish = document.getElementById("tabPublish");
-    const tabManage = document.getElementById("tabManage");
-    const overviewView = document.getElementById("overviewView");
-    const manageView = document.getElementById("manageView");
-
     const openModalBtn = document.getElementById("openModalBtn");
     const closeModalBtn = document.getElementById("closeModalBtn");
     const postModal = document.getElementById("postModal");
     const publishBtn = document.getElementById("publishBtn");
-    const statusMsg = document.getElementById("statusMsg");
     const modalMsg = document.getElementById("modalMsg");
 
-    const manageSearch = document.getElementById("manageSearch");
-    const refreshPostsBtn = document.getElementById("refreshPostsBtn");
-    const manageMsg = document.getElementById("manageMsg");
+    const postSearch = document.getElementById("postSearch");
+    const actionMsg = document.getElementById("actionMsg");
     const postList = document.getElementById("postList");
 
     let cachedData = { movies: [], apks: [], videos: [] };
-    let cachedSha = null;
 
-    unlockBtn.addEventListener("click", () => {
+    unlockBtn.addEventListener("click", async () => {
       if (passInput.value === SECRET_PASSCODE) {
         lockScreen.classList.add("hidden");
         panelScreen.classList.remove("hidden");
         passInput.value = "";
+        await loadPosts();
       } else {
         lockErr.classList.remove("hidden");
       }
-    });
-
-    tabPublish.addEventListener("click", () => {
-      tabPublish.classList.add("active");
-      tabManage.classList.remove("active");
-      overviewView.classList.remove("hidden");
-      manageView.classList.add("hidden");
-    });
-
-    tabManage.addEventListener("click", async () => {
-      tabManage.classList.add("active");
-      tabPublish.classList.remove("active");
-      manageView.classList.remove("hidden");
-      overviewView.classList.add("hidden");
-      await loadPosts();
     });
 
     openModalBtn.addEventListener("click", () => {
@@ -429,18 +353,13 @@
       el.classList.remove("hidden");
     }
 
-    function getRepoConfig() {
-      const owner = document.getElementById("ghOwner").value.trim();
-      const repo = document.getElementById("ghRepo").value.trim();
-      const token = document.getElementById("ghToken").value.trim();
-      return { owner, repo, token };
-    }
-
-    async function fetchDataJson(owner, repo, token) {
-      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json`;
+    async function fetchDataJson() {
+      const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/data.json`;
       const headers = {
         "Accept": "application/vnd.github+json",
-        ...(token ? { "Authorization": `Bearer ${token}` } : {})
+        ...(GH_TOKEN && GH_TOKEN !== "PASTE_YOUR_GITHUB_TOKEN_HERE"
+          ? { "Authorization": `Bearer ${GH_TOKEN}` }
+          : {})
       };
 
       const res = await fetch(apiUrl, { headers });
@@ -463,10 +382,14 @@
       };
     }
 
-    async function saveDataJson(owner, repo, token, sha, dataObj, commitMessage) {
-      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json`;
+    async function saveDataJson(sha, dataObj, commitMessage) {
+      if (!GH_TOKEN || GH_TOKEN === "PASTE_YOUR_GITHUB_TOKEN_HERE") {
+        throw new Error("GitHub token is not configured in PKBablu.html.");
+      }
+
+      const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/data.json`;
       const headers = {
-        "Authorization": `Bearer ${token}`,
+        "Authorization": `Bearer ${GH_TOKEN}`,
         "Accept": "application/vnd.github+json",
         "Content-Type": "application/json"
       };
@@ -490,7 +413,7 @@
     }
 
     function renderPostsList() {
-      const q = manageSearch.value.trim().toLowerCase();
+      const q = postSearch.value.trim().toLowerCase();
       const combined = [
         ...cachedData.movies.map((item, idx) => ({ bucket: "movies", label: "Movie", index: idx, item })),
         ...cachedData.apks.map((item, idx) => ({ bucket: "apks", label: "APK", index: idx, item })),
@@ -503,7 +426,7 @@
 
       postList.innerHTML = "";
       if (!combined.length) {
-        postList.innerHTML = `<p class="sub">No matching posts found.</p>`;
+        postList.innerHTML = `<div class="empty-note">No posts found.</div>`;
         return;
       }
 
@@ -562,36 +485,28 @@
 
         delBtn.addEventListener("click", async () => {
           menu.classList.add("hidden");
-          const { owner, repo, token } = getRepoConfig();
-          if (!owner || !repo || !token) {
-            setMsg(manageMsg, "Enter GitHub Owner, Repository, and Token to delete.", true);
-            return;
-          }
-
           const confirmed = confirm(`Delete "${entry.item.title}"?`);
           if (!confirmed) return;
 
           delBtn.disabled = true;
-          setMsg(manageMsg, `Deleting "${entry.item.title}"...`);
+          setMsg(actionMsg, `Deleting "${entry.item.title}"...`);
 
           try {
-            const latest = await fetchDataJson(owner, repo, token);
+            const latest = await fetchDataJson();
             const targetArr = latest.data[entry.bucket] || [];
             const removed = targetArr.splice(entry.index, 1)[0];
 
             await saveDataJson(
-              owner,
-              repo,
-              token,
               latest.sha,
               latest.data,
               `Delete ${entry.label.toLowerCase()}: ${removed ? removed.title : entry.item.title}`
             );
 
-            await loadPosts();
-            setMsg(manageMsg, `Deleted "${entry.item.title}".`);
+            cachedData = latest.data;
+            renderPostsList();
+            setMsg(actionMsg, `Deleted "${entry.item.title}".`);
           } catch (err) {
-            setMsg(manageMsg, err.message || "Delete failed.", true);
+            setMsg(actionMsg, err.message || "Delete failed.", true);
           } finally {
             delBtn.disabled = false;
           }
@@ -609,42 +524,25 @@
     }
 
     async function loadPosts() {
-      const { owner, repo, token } = getRepoConfig();
-      if (!owner || !repo) {
-        setMsg(manageMsg, "Enter GitHub Owner and Repository.", true);
-        return;
-      }
-
-      refreshPostsBtn.disabled = true;
-      setMsg(manageMsg, "Loading posts...");
-
+      setMsg(actionMsg, "Loading posts...");
       try {
-        const res = await fetchDataJson(owner, repo, token);
-        cachedSha = res.sha;
+        const res = await fetchDataJson();
         cachedData = res.data;
-        manageMsg.classList.add("hidden");
+        actionMsg.classList.add("hidden");
         renderPostsList();
       } catch (err) {
-        setMsg(manageMsg, err.message || "Could not load posts.", true);
-      } finally {
-        refreshPostsBtn.disabled = false;
+        setMsg(actionMsg, err.message || "Could not load posts.", true);
       }
     }
 
-    manageSearch.addEventListener("input", renderPostsList);
-    refreshPostsBtn.addEventListener("click", loadPosts);
+    postSearch.addEventListener("input", renderPostsList);
 
     publishBtn.addEventListener("click", async () => {
-      const { owner, repo, token } = getRepoConfig();
       const category = document.getElementById("postCategory").value;
       const title = document.getElementById("postTitle").value.trim();
       const poster = document.getElementById("postPoster").value.trim();
       const gotoUrl = document.getElementById("postGoto").value.trim();
 
-      if (!owner || !repo || !token) {
-        setMsg(modalMsg, "Enter GitHub Owner, Repository, and Token first.", true);
-        return;
-      }
       if (!title || !poster || !gotoUrl) {
         setMsg(modalMsg, "Please fill Title, Poster link, and GoTo link.", true);
         return;
@@ -654,7 +552,7 @@
       setMsg(modalMsg, "Publishing...");
 
       try {
-        const latest = await fetchDataJson(owner, repo, token);
+        const latest = await fetchDataJson();
         const item = {
           title,
           poster,
@@ -671,25 +569,19 @@
         }
 
         await saveDataJson(
-          owner,
-          repo,
-          token,
           latest.sha,
           latest.data,
           `${category}: ${title}`
         );
 
-        cachedSha = null;
         cachedData = latest.data;
-        if (!manageView.classList.contains("hidden")) {
-          renderPostsList();
-        }
+        renderPostsList();
 
         document.getElementById("postTitle").value = "";
         document.getElementById("postPoster").value = "";
         document.getElementById("postGoto").value = "";
-        setMsg(modalMsg, "Published successfully!");
-        setMsg(statusMsg, `Last published: ${title} (${category})`);
+        setMsg(modalMsg, "Published!");
+        setMsg(actionMsg, `Added "${title}".`);
       } catch (err) {
         setMsg(modalMsg, err.message || "Error publishing.", true);
       } finally {

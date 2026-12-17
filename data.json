@@ -1,0 +1,43 @@
+{
+  "movies": [
+    {
+      "title": "Bad Day (2026)",
+      "poster": "https://i.ibb.co.com/LzyqhFTx/poster-ing5ce2233331dd43.jpg",
+      "goto": "https://enesha.movielinkbd.cx/movie/mKs_xj6kbs5cqgttfqjih4zssm6fjy",
+      "meta": "WEB-DL • Dual [Hindi-English]"
+    },
+    {
+      "title": "The Man with the Bag (2026)",
+      "poster": "https://i.ibb.co.com/7ddwv7KP/poster-ingf2abe325a68c0c.jpg",
+      "goto": "https://enesha.movielinkbd.cx/movie/mKs_afwcofxnrz544nylhsybflt6aa",
+      "meta": "WEB-DL • Dual [Hindi-English]"
+    },
+    {
+      "title": "HIT: The Second Case (2022)",
+      "poster": "https://i.ibb.co.com/My2Ghs70/poster-ing5bd2ad93f0c749.jpg",
+      "goto": "https://enesha.movielinkbd.cx/movie/mKs_buhpjoiju44hegqyrp5f7j2e2q",
+      "meta": "WEB-DL • Dual [Hindi-English]"
+    },
+    {
+      "title": "Batwoman (2019)",
+      "poster": "https://i.ibb.co.com/JW8GPQ9F/poster-9clgpw1797429696.jpg",
+      "goto": "https://enesha.movielinkbd.cx/series/mKs_i4yldlyv73v57hsvjyircyfwbe",
+      "meta": "Series • S02 [Ep 01-18] • WEB-DL"
+    }
+  ],
+  "apks": [
+    {
+      "title": "Termux",
+      "poster": "https://i.ibb.co.com/WNjPdfxj/icon-7j-MZ7-XD80oeucm-GEa-Twkt-IRZex-Lt-GWv-Jf-Kd-VD6-Wu2-SI.png",
+      "goto": "https://f-droid.org/en/packages/com.termux/",
+      "meta": "Terminal Emulator • F-Droid"
+    },
+    {
+      "title": "BandLab",
+      "poster": "https://i.ibb.co.com/Kjk8f7mh/bandlab-icon.webp",
+      "goto": "https://bandlab.en.softonic.com/android",
+      "meta": "Music Studio • v11.38.2"
+    }
+  ],
+  "videos": []
+}

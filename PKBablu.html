@@ -5,83 +5,245 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
   <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
-  <title>Private Panel</title>
+  <title>Private Studio</title>
   <style>
     :root {
-      --bg: #090b0f;
-      --panel: #11151d;
-      --panel-2: #0c0f15;
-      --border: #232a38;
-      --text: #f3f5f8;
-      --muted: #94a0b2;
+      --bg: #07090d;
+      --bg-glow: #101622;
+      --panel: #0f131b;
+      --panel-2: #141a24;
+      --panel-hover: #192130;
+      --border: #232b3a;
+      --border-strong: #354156;
+      --text: #f4f7fb;
+      --muted: #8f9bb0;
       --accent: #ffffff;
+      --accent-text: #090b0f;
       --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.12);
       --err: #ef4444;
+      --err-bg: rgba(239, 68, 68, 0.12);
       --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg);
+      background: radial-gradient(circle at top, var(--bg-glow) 0%, var(--bg) 55%);
       color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
-      padding: 24px 16px 70px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px 16px 80px;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    .box {
-      max-width: 640px;
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+    .shell {
+      max-width: 680px;
       margin: 0 auto;
+    }
+    .lock-card {
+      max-width: 400px;
+      margin: 64px auto 0;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .lock-icon-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--panel-2);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: var(--text);
+    }
+    .lock-title {
+      font-size: 1.22rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .lock-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+    .panel-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
       padding: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.4);
     }
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
       margin-bottom: 16px;
     }
-    h1 { font-size: 1.18rem; }
-    h2 { font-size: 1.05rem; }
-    label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin: 12px 0 6px;
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
     }
-    input, select, button {
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: -0.03em;
+    }
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 14px 0 6px;
+      text-align: left;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    input, select {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 9px;
+      padding: 11px 13px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
       font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    button {
-      margin-top: 14px;
-      background: var(--accent);
-      color: var(--bg);
+    .input-wrap input {
+      padding-left: 40px;
+    }
+    input:focus, select:focus {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+    }
+    input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
-      border: none;
+      transition: transform 0.14s ease, opacity 0.14s ease, background 0.14s ease;
+      text-decoration: none;
     }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-sm {
-      margin-top: 0;
-      width: auto;
-      padding: 9px 15px;
-      font-size: 0.85rem;
+    .btn:active {
+      transform: scale(0.98);
     }
-    .toolbar {
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+    .btn-full {
+      width: 100%;
+      margin-top: 16px;
+    }
+    .btn-icon-only {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 10px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-icon-only:hover:not(:disabled) {
+      background: var(--panel-hover);
+      border-color: var(--border-strong);
+    }
+    .chips {
       display: flex;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 14px;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin: 12px 0 14px;
+      scrollbar-width: none;
     }
-    .toolbar input {
-      flex: 1;
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+    .chip-count {
+      font-size: 0.72rem;
+      opacity: 0.75;
     }
     .post-list {
       display: flex;
@@ -92,18 +254,23 @@
       position: relative;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 13px;
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 10px 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .post-item:hover {
+      background: var(--panel-hover);
+      border-color: var(--border-strong);
     }
     .post-thumb {
       width: 48px;
       height: 64px;
-      border-radius: 8px;
+      border-radius: 9px;
       object-fit: cover;
-      background: #171c27;
+      background: #1a2130;
       border: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -112,23 +279,26 @@
       min-width: 0;
     }
     .post-badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      padding: 2px 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.08);
-      color: var(--muted);
-      margin-bottom: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #c7d1e0;
+      margin-bottom: 5px;
     }
     .post-title {
       font-size: 0.94rem;
-      font-weight: 600;
+      font-weight: 650;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .post-link {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -139,49 +309,75 @@
       position: relative;
       flex-shrink: 0;
     }
-    .three-dot-btn {
-      margin-top: 0;
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border-radius: 8px;
-      background: #151a24;
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 1.1rem;
-      line-height: 1;
-    }
     .dot-menu {
       position: absolute;
       right: 0;
-      top: 42px;
-      min-width: 125px;
-      background: #161b26;
-      border: 1px solid #323c50;
-      border-radius: 10px;
-      padding: 5px;
+      top: 44px;
+      min-width: 142px;
+      background: #141a26;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 6px;
       z-index: 30;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .dot-delete-btn {
-      margin-top: 0;
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       width: 100%;
-      text-align: left;
       padding: 8px 10px;
-      border-radius: 7px;
-      background: rgba(239, 68, 68, 0.14);
-      color: #fca5a5;
-      font-size: 0.84rem;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.83rem;
       font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      text-decoration: none;
     }
-    .dot-delete-btn:hover {
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .menu-item.danger {
+      color: #fca5a5;
+    }
+    .menu-item.danger:hover {
       background: var(--err);
       color: #ffffff;
+    }
+    .alert {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      margin-bottom: 12px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .alert.ok { background: var(--ok-bg); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.28); }
+    .alert.err { background: var(--err-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.28); }
+    .alert.warn { background: var(--warn-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.28); }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
     }
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -190,94 +386,170 @@
     }
     .modal-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      max-height: 90vh;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 22px;
+      max-height: 92vh;
       overflow-y: auto;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6);
     }
     .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
     }
-    .close-btn {
-      margin-top: 0;
-      width: auto;
-      padding: 6px 11px;
-      background: #1a202c;
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-    }
-    .msg {
-      margin-bottom: 12px;
-      font-size: 0.85rem;
-      line-height: 1.45;
-      word-break: break-word;
-    }
-    .ok { color: var(--ok); }
-    .err { color: var(--err); }
-    .warn { color: var(--warn); }
-    .empty-note {
-      font-size: 0.85rem;
-      color: var(--muted);
-      padding: 12px 0;
+    .modal-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1.05rem;
+      font-weight: 700;
     }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="box" id="lockScreen">
-    <h1>Access Code</h1>
-    <label for="passInput">Enter passcode</label>
-    <input type="password" id="passInput" autocomplete="off" />
-    <button type="button" id="unlockBtn">Continue</button>
-    <div class="msg err hidden" id="lockErr" style="margin-top:12px;margin-bottom:0;"></div>
-  </div>
+  <div class="shell">
+    <!-- LOCK SCREEN -->
+    <div class="lock-card" id="lockScreen">
+      <div class="lock-icon-wrap">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h1 class="lock-title">Private Access</h1>
+      <p class="lock-sub">Enter your passcode to unlock LinkZoo Studio. Locked for 5 minutes after 3 failed attempts.</p>
 
-  <div class="box hidden" id="panelScreen">
-    <div class="top-bar">
-      <h1>Studio</h1>
-      <button type="button" class="btn-sm" id="openModalBtn">+ Post</button>
+      <div class="input-wrap">
+        <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="7.5" cy="15.5" r="5.5"/>
+          <path d="m21 2-9.6 9.6"/>
+          <path d="m15.5 7.5 3 3L22 7l-3-3"/>
+        </svg>
+        <input type="password" id="passInput" placeholder="Enter passcode..." autocomplete="off" />
+      </div>
+
+      <button type="button" class="btn btn-primary btn-full" id="unlockBtn">
+        <span>Unlock Studio</span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"/>
+          <path d="m13 6 6 6-6 6"/>
+        </svg>
+      </button>
+
+      <div class="alert err hidden" id="lockErr" style="margin-top:14px;margin-bottom:0;text-align:left;"></div>
     </div>
 
-    <div class="toolbar">
-      <input type="search" id="postSearch" placeholder="Search posts..." />
-    </div>
+    <!-- MAIN STUDIO -->
+    <div class="panel-card hidden" id="panelScreen">
+      <div class="top-bar">
+        <div class="brand-row">
+          <div class="brand-badge">LZ</div>
+          <div>
+            <h1 class="brand-title">LinkZoo Studio</h1>
+            <p class="brand-sub" id="totalSummary">Loading posts...</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="openModalBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"/>
+            <path d="M5 12h14"/>
+          </svg>
+          <span>New Post</span>
+        </button>
+      </div>
 
-    <div class="msg hidden" id="actionMsg"></div>
-    <div class="post-list" id="postList"></div>
+      <div class="input-wrap">
+        <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input type="search" id="postSearch" placeholder="Search movies, APKs, or videos..." />
+      </div>
+
+      <div class="chips" id="filterChips">
+        <button type="button" class="chip active" data-filter="all">All <span class="chip-count" id="cntAll">0</span></button>
+        <button type="button" class="chip" data-filter="movies">Movies <span class="chip-count" id="cntMovies">0</span></button>
+        <button type="button" class="chip" data-filter="apks">APKs <span class="chip-count" id="cntApks">0</span></button>
+        <button type="button" class="chip" data-filter="videos">Videos <span class="chip-count" id="cntVideos">0</span></button>
+      </div>
+
+      <div class="alert hidden" id="actionMsg"></div>
+      <div class="post-list" id="postList"></div>
+    </div>
   </div>
 
+  <!-- CREATE POST MODAL -->
   <div class="modal-backdrop hidden" id="postModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>Create Post</h2>
-        <button type="button" class="close-btn" id="closeModalBtn">Close</button>
+        <div class="modal-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M12 8v8"/>
+            <path d="M8 12h8"/>
+          </svg>
+          <span>Create Post</span>
+        </div>
+        <button type="button" class="btn btn-icon-only" id="closeModalBtn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
       </div>
 
-      <label for="postCategory">Select Type</label>
+      <label class="field-label" for="postCategory">Category</label>
       <select id="postCategory">
         <option value="PostMovies">PostMovies</option>
         <option value="PostAPK">PostAPK</option>
         <option value="Postvideos">Postvideos</option>
       </select>
 
-      <label for="postTitle">Title</label>
-      <input type="text" id="postTitle" placeholder="Enter title..." />
+      <label class="field-label" for="postTitle">Title</label>
+      <div class="input-wrap">
+        <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7V4h16v3"/>
+          <path d="M9 20h6"/>
+          <path d="M12 4v16"/>
+        </svg>
+        <input type="text" id="postTitle" placeholder="e.g. Bad Day (2026)" />
+      </div>
 
-      <label for="postPoster">Poster link</label>
-      <input type="url" id="postPoster" placeholder="https://..." />
+      <label class="field-label" for="postPoster">Poster Link</label>
+      <div class="input-wrap">
+        <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="9" cy="9" r="2"/>
+          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+        </svg>
+        <input type="url" id="postPoster" placeholder="https://..." />
+      </div>
 
-      <label for="postGoto">GoTo link</label>
-      <input type="url" id="postGoto" placeholder="https://..." />
+      <label class="field-label" for="postGoto">GoTo Link</label>
+      <div class="input-wrap">
+        <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <input type="url" id="postGoto" placeholder="https://..." />
+      </div>
 
-      <button type="button" id="publishBtn">Publish</button>
-      <div class="msg hidden" id="modalMsg" style="margin-top:12px;margin-bottom:0;"></div>
+      <button type="button" class="btn btn-primary btn-full" id="publishBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 2 11 13"/>
+          <path d="M22 2 15 22 11 13 2 9 22 2z"/>
+        </svg>
+        <span>Publish Post</span>
+      </button>
+
+      <div class="alert hidden" id="modalMsg" style="margin-top:12px;margin-bottom:0;"></div>
     </div>
   </div>
 
@@ -305,10 +577,13 @@
     const modalMsg = document.getElementById("modalMsg");
 
     const postSearch = document.getElementById("postSearch");
+    const filterChips = document.getElementById("filterChips");
     const actionMsg = document.getElementById("actionMsg");
     const postList = document.getElementById("postList");
+    const totalSummary = document.getElementById("totalSummary");
 
     let cachedData = { movies: [], apks: [], videos: [] };
+    let activeFilter = "all";
     let lockTimerInterval = null;
 
     function getLockUntil() {
@@ -335,9 +610,7 @@
       if (lockUntil > now) {
         passInput.disabled = true;
         unlockBtn.disabled = true;
-        lockErr.className = "msg warn";
-        lockErr.style.marginTop = "12px";
-        lockErr.style.marginBottom = "0";
+        lockErr.className = "alert warn";
         lockErr.textContent = `Locked for ${formatRemaining(lockUntil - now)} after ${MAX_ATTEMPTS} failed attempts.`;
         lockErr.classList.remove("hidden");
 
@@ -373,8 +646,7 @@
     unlockBtn.addEventListener("click", async () => {
       if (syncLockState()) return;
 
-      const entered = passInput.value;
-      if (entered === SECRET_PASSCODE) {
+      if (passInput.value === SECRET_PASSCODE) {
         localStorage.removeItem(LOCK_UNTIL_KEY);
         localStorage.removeItem(ATTEMPTS_KEY);
         passInput.value = "";
@@ -393,9 +665,7 @@
         } else {
           localStorage.setItem(ATTEMPTS_KEY, String(nextAttempts));
           const left = MAX_ATTEMPTS - nextAttempts;
-          lockErr.className = "msg err";
-          lockErr.style.marginTop = "12px";
-          lockErr.style.marginBottom = "0";
+          lockErr.className = "alert err";
           lockErr.textContent = `Invalid code. ${left} attempt${left === 1 ? "" : "s"} left before 5-minute lock.`;
           lockErr.classList.remove("hidden");
         }
@@ -403,9 +673,7 @@
     });
 
     passInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        unlockBtn.click();
-      }
+      if (e.key === "Enter") unlockBtn.click();
     });
 
     syncLockState();
@@ -419,10 +687,23 @@
       postModal.classList.add("hidden");
     });
 
+    postModal.addEventListener("click", (e) => {
+      if (e.target === postModal) postModal.classList.add("hidden");
+    });
+
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".three-dot-wrap")) {
         document.querySelectorAll(".dot-menu").forEach(m => m.classList.add("hidden"));
       }
+    });
+
+    filterChips.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      filterChips.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderPostsList();
     });
 
     function toBase64Utf8(str) {
@@ -444,10 +725,22 @@
       return new TextDecoder().decode(bytes);
     }
 
-    function setMsg(el, text, isError = false) {
+    function setMsg(el, text, type = "ok") {
       el.textContent = text;
-      el.className = "msg " + (isError ? "err" : "ok");
+      el.className = "alert " + type;
       el.classList.remove("hidden");
+    }
+
+    function updateCounts() {
+      const m = cachedData.movies.length;
+      const a = cachedData.apks.length;
+      const v = cachedData.videos.length;
+      const total = m + a + v;
+      document.getElementById("cntAll").textContent = total;
+      document.getElementById("cntMovies").textContent = m;
+      document.getElementById("cntApks").textContent = a;
+      document.getElementById("cntVideos").textContent = v;
+      totalSummary.textContent = `${total} total posts managed`;
     }
 
     async function fetchDataJson() {
@@ -510,12 +803,14 @@
     }
 
     function renderPostsList() {
+      updateCounts();
       const q = postSearch.value.trim().toLowerCase();
       const combined = [
         ...cachedData.movies.map((item, idx) => ({ bucket: "movies", label: "Movie", index: idx, item })),
         ...cachedData.apks.map((item, idx) => ({ bucket: "apks", label: "APK", index: idx, item })),
         ...cachedData.videos.map((item, idx) => ({ bucket: "videos", label: "Video", index: idx, item }))
       ].filter(entry => {
+        if (activeFilter !== "all" && entry.bucket !== activeFilter) return false;
         if (!q) return true;
         const hay = `${entry.item.title || ""} ${entry.label} ${entry.item.goto || ""}`.toLowerCase();
         return hay.includes(q);
@@ -523,7 +818,7 @@
 
       postList.innerHTML = "";
       if (!combined.length) {
-        postList.innerHTML = `<div class="empty-note">No posts found.</div>`;
+        postList.innerHTML = `<div class="empty-state">No matching posts found.</div>`;
         return;
       }
 
@@ -561,17 +856,24 @@
 
         const dotBtn = document.createElement("button");
         dotBtn.type = "button";
-        dotBtn.className = "three-dot-btn";
+        dotBtn.className = "btn btn-icon-only";
         dotBtn.setAttribute("aria-label", "More actions");
-        dotBtn.textContent = "⋮";
+        dotBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>`;
 
         const menu = document.createElement("div");
         menu.className = "dot-menu hidden";
 
+        const openLink = document.createElement("a");
+        openLink.className = "menu-item";
+        openLink.href = entry.item.goto || entry.item.url || "#";
+        openLink.target = "_blank";
+        openLink.rel = "noopener noreferrer";
+        openLink.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Open Link</span>`;
+
         const delBtn = document.createElement("button");
         delBtn.type = "button";
-        delBtn.className = "dot-delete-btn";
-        delBtn.textContent = "Delete";
+        delBtn.className = "menu-item danger";
+        delBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg><span>Delete</span>`;
 
         dotBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
@@ -586,7 +888,7 @@
           if (!confirmed) return;
 
           delBtn.disabled = true;
-          setMsg(actionMsg, `Deleting "${entry.item.title}"...`);
+          setMsg(actionMsg, `Deleting "${entry.item.title}"...`, "warn");
 
           try {
             const latest = await fetchDataJson();
@@ -601,14 +903,15 @@
 
             cachedData = latest.data;
             renderPostsList();
-            setMsg(actionMsg, `Deleted "${entry.item.title}".`);
+            setMsg(actionMsg, `Deleted "${entry.item.title}".`, "ok");
           } catch (err) {
-            setMsg(actionMsg, err.message || "Delete failed.", true);
+            setMsg(actionMsg, err.message || "Delete failed.", "err");
           } finally {
             delBtn.disabled = false;
           }
         });
 
+        menu.appendChild(openLink);
         menu.appendChild(delBtn);
         dotWrap.appendChild(dotBtn);
         dotWrap.appendChild(menu);
@@ -621,14 +924,14 @@
     }
 
     async function loadPosts() {
-      setMsg(actionMsg, "Loading posts...");
+      setMsg(actionMsg, "Loading posts...", "warn");
       try {
         const res = await fetchDataJson();
         cachedData = res.data;
         actionMsg.classList.add("hidden");
         renderPostsList();
       } catch (err) {
-        setMsg(actionMsg, err.message || "Could not load posts.", true);
+        setMsg(actionMsg, err.message || "Could not load posts.", "err");
       }
     }
 
@@ -641,12 +944,12 @@
       const gotoUrl = document.getElementById("postGoto").value.trim();
 
       if (!title || !poster || !gotoUrl) {
-        setMsg(modalMsg, "Please fill Title, Poster link, and GoTo link.", true);
+        setMsg(modalMsg, "Please fill Title, Poster link, and GoTo link.", "err");
         return;
       }
 
       publishBtn.disabled = true;
-      setMsg(modalMsg, "Publishing...");
+      setMsg(modalMsg, "Publishing...", "warn");
 
       try {
         const latest = await fetchDataJson();
@@ -677,10 +980,10 @@
         document.getElementById("postTitle").value = "";
         document.getElementById("postPoster").value = "";
         document.getElementById("postGoto").value = "";
-        setMsg(modalMsg, "Published!");
-        setMsg(actionMsg, `Added "${title}".`);
+        setMsg(modalMsg, "Published successfully!", "ok");
+        setMsg(actionMsg, `Added "${title}".`, "ok");
       } catch (err) {
-        setMsg(modalMsg, err.message || "Error publishing.", true);
+        setMsg(modalMsg, err.message || "Error publishing.", "err");
       } finally {
         publishBtn.disabled = false;
       }

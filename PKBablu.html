@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
-  <title>Workspace</title>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+  <title>Private Panel</title>
   <style>
     :root {
       --bg: #090b0f;
@@ -16,6 +17,7 @@
       --accent: #ffffff;
       --ok: #22c55e;
       --err: #ef4444;
+      --warn: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -219,6 +221,7 @@
     }
     .ok { color: var(--ok); }
     .err { color: var(--err); }
+    .warn { color: var(--warn); }
     .empty-note {
       font-size: 0.85rem;
       color: var(--muted);
@@ -233,12 +236,12 @@
     <label for="passInput">Enter passcode</label>
     <input type="password" id="passInput" autocomplete="off" />
     <button type="button" id="unlockBtn">Continue</button>
-    <div class="msg err hidden" id="lockErr" style="margin-top:12px;margin-bottom:0;">Invalid code.</div>
+    <div class="msg err hidden" id="lockErr" style="margin-top:12px;margin-bottom:0;"></div>
   </div>
 
   <div class="box hidden" id="panelScreen">
     <div class="top-bar">
-      <h1>LinkZoo Studio</h1>
+      <h1>Studio</h1>
       <button type="button" class="btn-sm" id="openModalBtn">+ Post</button>
     </div>
 
@@ -284,6 +287,11 @@
     const GH_REPO = "linkzoosite.github.io";
     const GH_TOKEN = "PASTE_YOUR_GITHUB_TOKEN_HERE";
 
+    const MAX_ATTEMPTS = 3;
+    const LOCKOUT_MS = 5 * 60 * 1000;
+    const ATTEMPTS_KEY = "lz_p_att_v1";
+    const LOCK_UNTIL_KEY = "lz_p_lock_v1";
+
     const lockScreen = document.getElementById("lockScreen");
     const panelScreen = document.getElementById("panelScreen");
     const passInput = document.getElementById("passInput");
@@ -301,17 +309,106 @@
     const postList = document.getElementById("postList");
 
     let cachedData = { movies: [], apks: [], videos: [] };
+    let lockTimerInterval = null;
+
+    function getLockUntil() {
+      const val = Number(localStorage.getItem(LOCK_UNTIL_KEY) || "0");
+      return Number.isFinite(val) ? val : 0;
+    }
+
+    function getFailedAttempts() {
+      const val = Number(localStorage.getItem(ATTEMPTS_KEY) || "0");
+      return Number.isFinite(val) ? val : 0;
+    }
+
+    function formatRemaining(ms) {
+      const totalSec = Math.max(1, Math.ceil(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${mins}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function syncLockState() {
+      const now = Date.now();
+      const lockUntil = getLockUntil();
+
+      if (lockUntil > now) {
+        passInput.disabled = true;
+        unlockBtn.disabled = true;
+        lockErr.className = "msg warn";
+        lockErr.style.marginTop = "12px";
+        lockErr.style.marginBottom = "0";
+        lockErr.textContent = `Locked for ${formatRemaining(lockUntil - now)} after ${MAX_ATTEMPTS} failed attempts.`;
+        lockErr.classList.remove("hidden");
+
+        if (!lockTimerInterval) {
+          lockTimerInterval = setInterval(() => {
+            if (Date.now() >= getLockUntil()) {
+              clearInterval(lockTimerInterval);
+              lockTimerInterval = null;
+              localStorage.removeItem(LOCK_UNTIL_KEY);
+              localStorage.removeItem(ATTEMPTS_KEY);
+              passInput.disabled = false;
+              unlockBtn.disabled = false;
+              lockErr.classList.add("hidden");
+              passInput.focus();
+            } else {
+              syncLockState();
+            }
+          }, 500);
+        }
+        return true;
+      }
+
+      if (lockUntil > 0 && now >= lockUntil) {
+        localStorage.removeItem(LOCK_UNTIL_KEY);
+        localStorage.removeItem(ATTEMPTS_KEY);
+      }
+
+      passInput.disabled = false;
+      unlockBtn.disabled = false;
+      return false;
+    }
 
     unlockBtn.addEventListener("click", async () => {
-      if (passInput.value === SECRET_PASSCODE) {
+      if (syncLockState()) return;
+
+      const entered = passInput.value;
+      if (entered === SECRET_PASSCODE) {
+        localStorage.removeItem(LOCK_UNTIL_KEY);
+        localStorage.removeItem(ATTEMPTS_KEY);
+        passInput.value = "";
+        lockErr.classList.add("hidden");
         lockScreen.classList.add("hidden");
         panelScreen.classList.remove("hidden");
-        passInput.value = "";
         await loadPosts();
       } else {
-        lockErr.classList.remove("hidden");
+        const nextAttempts = getFailedAttempts() + 1;
+        passInput.value = "";
+        if (nextAttempts >= MAX_ATTEMPTS) {
+          const until = Date.now() + LOCKOUT_MS;
+          localStorage.setItem(LOCK_UNTIL_KEY, String(until));
+          localStorage.setItem(ATTEMPTS_KEY, String(MAX_ATTEMPTS));
+          syncLockState();
+        } else {
+          localStorage.setItem(ATTEMPTS_KEY, String(nextAttempts));
+          const left = MAX_ATTEMPTS - nextAttempts;
+          lockErr.className = "msg err";
+          lockErr.style.marginTop = "12px";
+          lockErr.style.marginBottom = "0";
+          lockErr.textContent = `Invalid code. ${left} attempt${left === 1 ? "" : "s"} left before 5-minute lock.`;
+          lockErr.classList.remove("hidden");
+        }
       }
     });
+
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        unlockBtn.click();
+      }
+    });
+
+    syncLockState();
 
     openModalBtn.addEventListener("click", () => {
       modalMsg.classList.add("hidden");
@@ -384,7 +481,7 @@
 
     async function saveDataJson(sha, dataObj, commitMessage) {
       if (!GH_TOKEN || GH_TOKEN === "PASTE_YOUR_GITHUB_TOKEN_HERE") {
-        throw new Error("GitHub token is not configured in PKBablu.html.");
+        throw new Error("GitHub token is not configured.");
       }
 
       const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/data.json`;

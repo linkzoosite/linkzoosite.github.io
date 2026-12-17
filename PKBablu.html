@@ -478,6 +478,7 @@
         <button type="button" class="chip" data-filter="movies">Movies <span class="chip-count" id="cntMovies">0</span></button>
         <button type="button" class="chip" data-filter="apks">APKs <span class="chip-count" id="cntApks">0</span></button>
         <button type="button" class="chip" data-filter="videos">Videos <span class="chip-count" id="cntVideos">0</span></button>
+        <button type="button" class="chip" data-filter="blogs">Blogs <span class="chip-count" id="cntBlogs">0</span></button>
       </div>
 
       <div class="alert hidden" id="actionMsg"></div>
@@ -510,6 +511,7 @@
         <option value="PostMovies">PostMovies</option>
         <option value="PostAPK">PostAPK</option>
         <option value="Postvideos">Postvideos</option>
+          <option value="PostBlogs">PostBlogs</option>
       </select>
 
       <label class="field-label" for="postTitle">Title</label>
@@ -539,6 +541,11 @@
           <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
         </svg>
         <input type="url" id="postGoto" placeholder="https://..." />
+        </div>
+        <div id="tagsGroup">
+          <label for="postTags">Hashtags</label>
+          <input type="text" id="postTags" placeholder="e.g. #2026 #hindi #apk #guide" />
+        </div>
       </div>
 
       <button type="button" class="btn btn-primary btn-full" id="publishBtn">
@@ -582,7 +589,7 @@
     const postList = document.getElementById("postList");
     const totalSummary = document.getElementById("totalSummary");
 
-    let cachedData = { movies: [], apks: [], videos: [] };
+    let cachedData = { movies: [], apks: [], videos: [], blogs: [] };
     let activeFilter = "all";
     let lockTimerInterval = null;
     let isUnlocked = false;
@@ -740,6 +747,9 @@
       const m = cachedData.movies.length;
       const a = cachedData.apks.length;
       const v = cachedData.videos.length;
+      const b = cachedData.blogs.length;
+      const cntBlogsEl = document.getElementById("cntBlogs");
+      if (cntBlogsEl) cntBlogsEl.textContent = b;
       const total = m + a + v;
       document.getElementById("cntAll").textContent = total;
       document.getElementById("cntMovies").textContent = m;
@@ -757,7 +767,7 @@
 
       const res = await fetch(apiUrl, { headers });
       if (res.status === 404) {
-        return { sha: null, data: { movies: [], apks: [], videos: [] } };
+        return { sha: null, data: { movies: [], apks: [], videos: [], blogs: [] } };
       }
       if (!res.ok) {
         throw new Error(`Failed to fetch data.json (${res.status})`);
@@ -770,7 +780,8 @@
         data: {
           movies: Array.isArray(parsed.movies) ? parsed.movies : [],
           apks: Array.isArray(parsed.apks) ? parsed.apks : [],
-          videos: Array.isArray(parsed.videos) ? parsed.videos : []
+          videos: Array.isArray(parsed.videos) ? parsed.videos : [],
+          blogs: Array.isArray(parsed.blogs) ? parsed.blogs : []
         }
       };
     }
@@ -812,11 +823,13 @@
       const combined = [
         ...cachedData.movies.map((item, idx) => ({ bucket: "movies", label: "Movie", index: idx, item })),
         ...cachedData.apks.map((item, idx) => ({ bucket: "apks", label: "APK", index: idx, item })),
-        ...cachedData.videos.map((item, idx) => ({ bucket: "videos", label: "Video", index: idx, item }))
+        ...cachedData.videos.map((item, idx) => ({ bucket: "videos", label: "Video", index: idx, item })),
+        ...cachedData.blogs.map((item, idx) => ({ bucket: "blogs", label: "Blog", index: idx, item }))
       ].filter(entry => {
         if (activeFilter !== "all" && entry.bucket !== activeFilter) return false;
         if (!q) return true;
-        const hay = `${entry.item.title || ""} ${entry.label} ${entry.item.goto || ""}`.toLowerCase();
+        const tagTxt = Array.isArray(entry.item.tags) ? entry.item.tags.join(" ") : (entry.item.tags || "");
+        const hay = `${entry.item.title || ""} ${entry.label} ${entry.item.goto || ""} ${entry.item.content || ""} ${tagTxt}`.toLowerCase();
         return hay.includes(q);
       });
 
@@ -832,7 +845,8 @@
 
         const img = document.createElement("img");
         img.className = "post-thumb";
-        img.src = entry.item.poster || entry.item.image || "";
+        const rawImg = entry.item.poster || entry.item.image || "";
+        if (rawImg) { img.src = rawImg; img.style.display = ""; } else { img.style.display = "none"; }
         img.alt = entry.item.title || "Post";
         img.loading = "lazy";
 
@@ -849,7 +863,8 @@
 
         const linkEl = document.createElement("div");
         linkEl.className = "post-link";
-        linkEl.textContent = entry.item.goto || entry.item.url || "";
+        const bTags = Array.isArray(entry.item.tags) ? entry.item.tags.join(" ") : (entry.item.tags || "");
+        linkEl.textContent = entry.item.goto || entry.item.url || (bTags ? bTags : "Blog Post");
 
         metaBox.appendChild(badge);
         metaBox.appendChild(titleEl);
@@ -869,7 +884,13 @@
 
         const openLink = document.createElement("a");
         openLink.className = "menu-item";
-        openLink.href = entry.item.goto || entry.item.url || "#";
+        if (entry.bucket === "blogs") {
+          openLink.href = "blogs.html";
+          openLink.textContent = "Open Blog";
+        } else {
+          openLink.href = entry.item.goto || entry.item.url || "#";
+          openLink.textContent = "Open Link";
+        }
         openLink.target = "_blank";
         openLink.rel = "noopener noreferrer";
         openLink.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Open Link</span>`;
@@ -943,6 +964,18 @@
 
     postSearch.addEventListener("input", renderPostsList);
 
+    const postCategoryEl = document.getElementById("postCategory");
+    const blogContentGroup = document.getElementById("blogContentGroup");
+    const gotoGroup = document.getElementById("gotoGroup");
+    const postContentEl = document.getElementById("postContent");
+    const postTagsEl = document.getElementById("postTags");
+    function syncCategoryFields() {
+      const isBlog = postCategoryEl && postCategoryEl.value === "PostBlogs";
+      if (blogContentGroup) blogContentGroup.style.display = isBlog ? "" : "none";
+      if (gotoGroup) gotoGroup.style.display = isBlog ? "none" : "";
+    }
+    if (postCategoryEl) postCategoryEl.addEventListener("change", syncCategoryFields);
+    syncCategoryFields();
     publishBtn.addEventListener("click", async () => {
       if (!isUnlocked) return;
       const category = document.getElementById("postCategory").value;
@@ -950,7 +983,17 @@
       const poster = document.getElementById("postPoster").value.trim();
       const gotoUrl = document.getElementById("postGoto").value.trim();
 
-      if (!title || !poster || !gotoUrl) {
+      const isBlog = category === "PostBlogs";
+      const contentVal = postContentEl ? postContentEl.value.trim() : "";
+      const tagsRaw = postTagsEl ? postTagsEl.value.trim() : "";
+      const tagsArr = tagsRaw ? tagsRaw.split(/[\s,]+/).map(t => t.trim()).filter(Boolean).map(t => t.startsWith("#") ? t : "#" + t) : [];
+      if (isBlog) {
+        if (!title || !contentVal) {
+          setMsg(modalMsg, "Please enter blog name and content.", "err");
+          return;
+        }
+      } else {
+        if (!title || !poster || !gotoUrl) {
         setMsg(modalMsg, "Please fill Title, Poster link, and GoTo link.", "err");
         return;
       }
@@ -963,12 +1006,17 @@
         const item = {
           title,
           poster,
+          tags: tagsArr,
+          ...(isBlog ? { content: contentVal } : {}),
           goto: gotoUrl,
           addedAt: new Date().toISOString()
         };
 
         if (category === "PostMovies") {
           latest.data.movies.unshift(item);
+        } else if (category === "PostBlogs") {
+          if (!Array.isArray(latest.data.blogs)) latest.data.blogs = [];
+          latest.data.blogs.unshift({ title, poster, content: contentVal, tags: tagsArr });
         } else if (category === "PostAPK") {
           latest.data.apks.unshift(item);
         } else {

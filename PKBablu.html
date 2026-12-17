@@ -1224,6 +1224,32 @@
         publishBtn.disabled = false;
       }
     });
-  </script>
+  
+    (function() {
+      const box = document.getElementById("lzDebugBox");
+      function showDiag(msg) {
+        if (!box) return;
+        box.style.display = "block";
+        const time = new Date().toLocaleTimeString();
+        box.innerHTML += "[" + time + "] " + String(msg).replace(/[<>&]/g, c => ({ "<":"&lt;", ">":"&gt;", "&":"&amp;" }[c])) + "<br>";
+      }
+      window.addEventListener("error", (e) => {
+        showDiag("JS Error: " + e.message + " @ line " + e.lineno);
+      });
+      window.addEventListener("unhandledrejection", (e) => {
+        showDiag("Promise Rejection: " + (e.reason && e.reason.message ? e.reason.message : e.reason));
+      });
+      document.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest("#unlockBtn, button") : null;
+        if (btn && btn.id === "unlockBtn") {
+          const inp = document.getElementById("passInput");
+          const locked = localStorage.getItem("lz_v_lock_v3") || localStorage.getItem("lz_v_lock_v2");
+          showDiag("Unlock tapped | disabled=" + btn.disabled + " | len=" + (inp ? inp.value.length : -1) + " | lockKey=" + (locked || "none"));
+        }
+      }, true);
+    })();
+  
+</script>
+<div id="lzDebugBox" style="position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;background:rgba(15,23,42,0.96);color:#fde68a;border:1px solid rgba(251,191,36,0.45);border-radius:10px;padding:10px 12px;font-family:monospace;font-size:12px;line-height:1.45;max-height:150px;overflow:auto;display:none;"></div>
 </body>
 </html>

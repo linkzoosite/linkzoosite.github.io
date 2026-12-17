@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
   <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
-  <title>Private Studio</title>
+  <title>Restricted Vault</title>
   <style>
     :root {
       --bg: #07090d;
@@ -44,7 +44,7 @@
       margin: 0 auto;
     }
     .lock-card {
-      max-width: 400px;
+      max-width: 410px;
       margin: 64px auto 0;
       background: var(--panel);
       border: 1px solid var(--border);
@@ -159,7 +159,7 @@
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
     }
     input:disabled {
-      opacity: 0.55;
+      opacity: 0.45;
       cursor: not-allowed;
     }
     .btn {
@@ -180,7 +180,7 @@
       transform: scale(0.98);
     }
     .btn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
       transform: none;
     }
@@ -423,8 +423,8 @@
           <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
         </svg>
       </div>
-      <h1 class="lock-title">Private Access</h1>
-      <p class="lock-sub">Enter your passcode to unlock LinkZoo Studio. Locked for 5 minutes after 3 failed attempts.</p>
+      <h1 class="lock-title">Restricted Access</h1>
+      <p class="lock-sub">3 attempts allowed. 3 wrong tries lock access for 5 minutes.</p>
 
       <div class="input-wrap">
         <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -436,7 +436,7 @@
       </div>
 
       <button type="button" class="btn btn-primary btn-full" id="unlockBtn">
-        <span>Unlock Studio</span>
+        <span>Unlock</span>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14"/>
           <path d="m13 6 6 6-6 6"/>
@@ -554,15 +554,15 @@
   </div>
 
   <script>
-    const SECRET_PASSCODE = "ChangeThisPasscode123";
+    const SECRET_PASSCODE = "Lz#94xQ!mP2$vR8z";
     const GH_OWNER = "linkzoosite";
     const GH_REPO = "linkzoosite.github.io";
-    const GH_TOKEN = "PASTE_YOUR_GITHUB_TOKEN_HERE";
+    const GH_TOKEN = "";
 
     const MAX_ATTEMPTS = 3;
     const LOCKOUT_MS = 5 * 60 * 1000;
-    const ATTEMPTS_KEY = "lz_p_att_v1";
-    const LOCK_UNTIL_KEY = "lz_p_lock_v1";
+    const ATTEMPTS_KEY = "lz_v_att_v2";
+    const LOCK_UNTIL_KEY = "lz_v_lock_v2";
 
     const lockScreen = document.getElementById("lockScreen");
     const panelScreen = document.getElementById("panelScreen");
@@ -585,6 +585,7 @@
     let cachedData = { movies: [], apks: [], videos: [] };
     let activeFilter = "all";
     let lockTimerInterval = null;
+    let isUnlocked = false;
 
     function getLockUntil() {
       const val = Number(localStorage.getItem(LOCK_UNTIL_KEY) || "0");
@@ -604,6 +605,7 @@
     }
 
     function syncLockState() {
+      if (isUnlocked) return false;
       const now = Date.now();
       const lockUntil = getLockUntil();
 
@@ -647,6 +649,7 @@
       if (syncLockState()) return;
 
       if (passInput.value === SECRET_PASSCODE) {
+        isUnlocked = true;
         localStorage.removeItem(LOCK_UNTIL_KEY);
         localStorage.removeItem(ATTEMPTS_KEY);
         passInput.value = "";
@@ -666,7 +669,7 @@
           localStorage.setItem(ATTEMPTS_KEY, String(nextAttempts));
           const left = MAX_ATTEMPTS - nextAttempts;
           lockErr.className = "alert err";
-          lockErr.textContent = `Invalid code. ${left} attempt${left === 1 ? "" : "s"} left before 5-minute lock.`;
+          lockErr.textContent = `Wrong passcode. ${left} attempt${left === 1 ? "" : "s"} left before 5-minute lock.`;
           lockErr.classList.remove("hidden");
         }
       }
@@ -679,6 +682,7 @@
     syncLockState();
 
     openModalBtn.addEventListener("click", () => {
+      if (!isUnlocked) return;
       modalMsg.classList.add("hidden");
       postModal.classList.remove("hidden");
     });
@@ -698,6 +702,7 @@
     });
 
     filterChips.addEventListener("click", (e) => {
+      if (!isUnlocked) return;
       const btn = e.target.closest(".chip");
       if (!btn) return;
       activeFilter = btn.dataset.filter;
@@ -740,16 +745,14 @@
       document.getElementById("cntMovies").textContent = m;
       document.getElementById("cntApks").textContent = a;
       document.getElementById("cntVideos").textContent = v;
-      totalSummary.textContent = `${total} total posts managed`;
+      totalSummary.textContent = `${total} total posts`;
     }
 
     async function fetchDataJson() {
       const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/data.json`;
       const headers = {
         "Accept": "application/vnd.github+json",
-        ...(GH_TOKEN && GH_TOKEN !== "PASTE_YOUR_GITHUB_TOKEN_HERE"
-          ? { "Authorization": `Bearer ${GH_TOKEN}` }
-          : {})
+        ...(GH_TOKEN ? { "Authorization": `Bearer ${GH_TOKEN}` } : {})
       };
 
       const res = await fetch(apiUrl, { headers });
@@ -773,8 +776,8 @@
     }
 
     async function saveDataJson(sha, dataObj, commitMessage) {
-      if (!GH_TOKEN || GH_TOKEN === "PASTE_YOUR_GITHUB_TOKEN_HERE") {
-        throw new Error("GitHub token is not configured.");
+      if (!GH_TOKEN) {
+        throw new Error("No GitHub token set. Add a token in GH_TOKEN to save changes.");
       }
 
       const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/data.json`;
@@ -803,6 +806,7 @@
     }
 
     function renderPostsList() {
+      if (!isUnlocked) return;
       updateCounts();
       const q = postSearch.value.trim().toLowerCase();
       const combined = [
@@ -883,6 +887,7 @@
         });
 
         delBtn.addEventListener("click", async () => {
+          if (!isUnlocked) return;
           menu.classList.add("hidden");
           const confirmed = confirm(`Delete "${entry.item.title}"?`);
           if (!confirmed) return;
@@ -924,6 +929,7 @@
     }
 
     async function loadPosts() {
+      if (!isUnlocked) return;
       setMsg(actionMsg, "Loading posts...", "warn");
       try {
         const res = await fetchDataJson();
@@ -938,6 +944,7 @@
     postSearch.addEventListener("input", renderPostsList);
 
     publishBtn.addEventListener("click", async () => {
+      if (!isUnlocked) return;
       const category = document.getElementById("postCategory").value;
       const title = document.getElementById("postTitle").value.trim();
       const poster = document.getElementById("postPoster").value.trim();

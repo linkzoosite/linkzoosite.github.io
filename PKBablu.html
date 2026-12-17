@@ -9,6 +9,7 @@
     :root {
       --bg: #090b0f;
       --panel: #11151d;
+      --panel-2: #0c0f15;
       --border: #232a38;
       --text: #f3f5f8;
       --muted: #94a0b2;
@@ -21,11 +22,11 @@
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
-      padding: 24px 16px 60px;
+      padding: 24px 16px 70px;
       min-height: 100vh;
     }
     .box {
-      max-width: 520px;
+      max-width: 640px;
       margin: 0 auto;
       background: var(--panel);
       border: 1px solid var(--border);
@@ -34,18 +35,19 @@
     }
     .top-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 16px;
     }
-    h1 { font-size: 1.15rem; }
+    h1 { font-size: 1.18rem; }
     h2 { font-size: 1.05rem; }
     .sub {
       font-size: 0.85rem;
       color: var(--muted);
       line-height: 1.5;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     label {
       display: block;
@@ -58,12 +60,12 @@
       padding: 10px 12px;
       border-radius: 9px;
       border: 1px solid var(--border);
-      background: #0c0f15;
+      background: var(--panel-2);
       color: var(--text);
       font-size: 0.9rem;
     }
     button {
-      margin-top: 16px;
+      margin-top: 14px;
       background: var(--accent);
       color: var(--bg);
       font-weight: 700;
@@ -71,11 +73,144 @@
       border: none;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .open-modal-btn {
+    .btn-sm {
       margin-top: 0;
       width: auto;
-      padding: 9px 16px;
-      font-size: 0.85rem;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+    }
+    .btn-ghost {
+      margin-top: 0;
+      width: auto;
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .btn-ghost.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0 18px;
+      flex-wrap: wrap;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .manage-toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .manage-toolbar input {
+      flex: 1;
+      min-width: 200px;
+    }
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .post-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .post-thumb {
+      width: 48px;
+      height: 64px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #171c27;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .post-meta-box {
+      flex: 1;
+      min-width: 0;
+    }
+    .post-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .post-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .post-link {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .three-dot-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .three-dot-btn {
+      margin-top: 0;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 8px;
+      background: #151a24;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+    .dot-menu {
+      position: absolute;
+      right: 0;
+      top: 42px;
+      min-width: 125px;
+      background: #161b26;
+      border: 1px solid #323c50;
+      border-radius: 10px;
+      padding: 5px;
+      z-index: 30;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+    .dot-delete-btn {
+      margin-top: 0;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .dot-delete-btn:hover {
+      background: var(--err);
+      color: #ffffff;
     }
     .modal-backdrop {
       position: fixed;
@@ -134,21 +269,42 @@
 
   <div class="box hidden" id="panelScreen">
     <div class="top-bar">
-      <h1>LinkZoo Publisher</h1>
-      <button type="button" class="open-modal-btn" id="openModalBtn">+ Post</button>
+      <h1>LinkZoo Studio</h1>
+      <button type="button" class="btn-sm" id="openModalBtn">+ Post</button>
     </div>
-    <p class="sub">Open the post modal to add items directly into <code>data.json</code>.</p>
 
-    <label for="ghOwner">GitHub Owner</label>
-    <input type="text" id="ghOwner" value="linkzoosite" />
-
-    <label for="ghRepo">GitHub Repository</label>
-    <input type="text" id="ghRepo" value="linkzoosite.github.io" />
+    <div class="grid-2">
+      <div>
+        <label for="ghOwner">GitHub Owner</label>
+        <input type="text" id="ghOwner" value="linkzoosite" />
+      </div>
+      <div>
+        <label for="ghRepo">GitHub Repository</label>
+        <input type="text" id="ghRepo" value="linkzoosite.github.io" />
+      </div>
+    </div>
 
     <label for="ghToken">GitHub Token (session only)</label>
     <input type="password" id="ghToken" placeholder="Paste fine-grained token..." autocomplete="off" />
 
-    <div class="msg hidden" id="statusMsg"></div>
+    <div class="tabs">
+      <button type="button" class="btn-ghost active" id="tabPublish">Overview</button>
+      <button type="button" class="btn-ghost" id="tabManage">Manage Posts</button>
+    </div>
+
+    <div id="overviewView">
+      <p class="sub">Use <strong>+ Post</strong> to publish new items or switch to <strong>Manage Posts</strong> to search and delete existing posts.</p>
+      <div class="msg hidden" id="statusMsg"></div>
+    </div>
+
+    <div id="manageView" class="hidden">
+      <div class="manage-toolbar">
+        <input type="search" id="manageSearch" placeholder="Search posts by title or type..." />
+        <button type="button" class="btn-ghost" id="refreshPostsBtn">Reload</button>
+      </div>
+      <div class="msg hidden" id="manageMsg"></div>
+      <div class="post-list" id="postList"></div>
+    </div>
   </div>
 
   <div class="modal-backdrop hidden" id="postModal">
@@ -188,12 +344,25 @@
     const unlockBtn = document.getElementById("unlockBtn");
     const lockErr = document.getElementById("lockErr");
 
+    const tabPublish = document.getElementById("tabPublish");
+    const tabManage = document.getElementById("tabManage");
+    const overviewView = document.getElementById("overviewView");
+    const manageView = document.getElementById("manageView");
+
     const openModalBtn = document.getElementById("openModalBtn");
     const closeModalBtn = document.getElementById("closeModalBtn");
     const postModal = document.getElementById("postModal");
     const publishBtn = document.getElementById("publishBtn");
     const statusMsg = document.getElementById("statusMsg");
     const modalMsg = document.getElementById("modalMsg");
+
+    const manageSearch = document.getElementById("manageSearch");
+    const refreshPostsBtn = document.getElementById("refreshPostsBtn");
+    const manageMsg = document.getElementById("manageMsg");
+    const postList = document.getElementById("postList");
+
+    let cachedData = { movies: [], apks: [], videos: [] };
+    let cachedSha = null;
 
     unlockBtn.addEventListener("click", () => {
       if (passInput.value === SECRET_PASSCODE) {
@@ -205,6 +374,21 @@
       }
     });
 
+    tabPublish.addEventListener("click", () => {
+      tabPublish.classList.add("active");
+      tabManage.classList.remove("active");
+      overviewView.classList.remove("hidden");
+      manageView.classList.add("hidden");
+    });
+
+    tabManage.addEventListener("click", async () => {
+      tabManage.classList.add("active");
+      tabPublish.classList.remove("active");
+      manageView.classList.remove("hidden");
+      overviewView.classList.add("hidden");
+      await loadPosts();
+    });
+
     openModalBtn.addEventListener("click", () => {
       modalMsg.classList.add("hidden");
       postModal.classList.remove("hidden");
@@ -212,6 +396,12 @@
 
     closeModalBtn.addEventListener("click", () => {
       postModal.classList.add("hidden");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".three-dot-wrap")) {
+        document.querySelectorAll(".dot-menu").forEach(m => m.classList.add("hidden"));
+      }
     });
 
     function toBase64Utf8(str) {
@@ -239,10 +429,213 @@
       el.classList.remove("hidden");
     }
 
-    publishBtn.addEventListener("click", async () => {
+    function getRepoConfig() {
       const owner = document.getElementById("ghOwner").value.trim();
       const repo = document.getElementById("ghRepo").value.trim();
       const token = document.getElementById("ghToken").value.trim();
+      return { owner, repo, token };
+    }
+
+    async function fetchDataJson(owner, repo, token) {
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json`;
+      const headers = {
+        "Accept": "application/vnd.github+json",
+        ...(token ? { "Authorization": `Bearer ${token}` } : {})
+      };
+
+      const res = await fetch(apiUrl, { headers });
+      if (res.status === 404) {
+        return { sha: null, data: { movies: [], apks: [], videos: [] } };
+      }
+      if (!res.ok) {
+        throw new Error(`Failed to fetch data.json (${res.status})`);
+      }
+
+      const fileJson = await res.json();
+      const parsed = JSON.parse(fromBase64Utf8(fileJson.content));
+      return {
+        sha: fileJson.sha,
+        data: {
+          movies: Array.isArray(parsed.movies) ? parsed.movies : [],
+          apks: Array.isArray(parsed.apks) ? parsed.apks : [],
+          videos: Array.isArray(parsed.videos) ? parsed.videos : []
+        }
+      };
+    }
+
+    async function saveDataJson(owner, repo, token, sha, dataObj, commitMessage) {
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json`;
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      const payload = {
+        message: commitMessage,
+        content: toBase64Utf8(JSON.stringify(dataObj, null, 2)),
+        ...(sha ? { sha } : {})
+      };
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(payload)
+      });
+
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || `Save failed (${putRes.status})`);
+      }
+    }
+
+    function renderPostsList() {
+      const q = manageSearch.value.trim().toLowerCase();
+      const combined = [
+        ...cachedData.movies.map((item, idx) => ({ bucket: "movies", label: "Movie", index: idx, item })),
+        ...cachedData.apks.map((item, idx) => ({ bucket: "apks", label: "APK", index: idx, item })),
+        ...cachedData.videos.map((item, idx) => ({ bucket: "videos", label: "Video", index: idx, item }))
+      ].filter(entry => {
+        if (!q) return true;
+        const hay = `${entry.item.title || ""} ${entry.label} ${entry.item.goto || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      postList.innerHTML = "";
+      if (!combined.length) {
+        postList.innerHTML = `<p class="sub">No matching posts found.</p>`;
+        return;
+      }
+
+      combined.forEach(entry => {
+        const row = document.createElement("div");
+        row.className = "post-item";
+
+        const img = document.createElement("img");
+        img.className = "post-thumb";
+        img.src = entry.item.poster || entry.item.image || "";
+        img.alt = entry.item.title || "Post";
+        img.loading = "lazy";
+
+        const metaBox = document.createElement("div");
+        metaBox.className = "post-meta-box";
+
+        const badge = document.createElement("span");
+        badge.className = "post-badge";
+        badge.textContent = entry.label;
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "post-title";
+        titleEl.textContent = entry.item.title || "Untitled";
+
+        const linkEl = document.createElement("div");
+        linkEl.className = "post-link";
+        linkEl.textContent = entry.item.goto || entry.item.url || "";
+
+        metaBox.appendChild(badge);
+        metaBox.appendChild(titleEl);
+        metaBox.appendChild(linkEl);
+
+        const dotWrap = document.createElement("div");
+        dotWrap.className = "three-dot-wrap";
+
+        const dotBtn = document.createElement("button");
+        dotBtn.type = "button";
+        dotBtn.className = "three-dot-btn";
+        dotBtn.setAttribute("aria-label", "More actions");
+        dotBtn.textContent = "⋮";
+
+        const menu = document.createElement("div");
+        menu.className = "dot-menu hidden";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "dot-delete-btn";
+        delBtn.textContent = "Delete";
+
+        dotBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const willOpen = menu.classList.contains("hidden");
+          document.querySelectorAll(".dot-menu").forEach(m => m.classList.add("hidden"));
+          if (willOpen) menu.classList.remove("hidden");
+        });
+
+        delBtn.addEventListener("click", async () => {
+          menu.classList.add("hidden");
+          const { owner, repo, token } = getRepoConfig();
+          if (!owner || !repo || !token) {
+            setMsg(manageMsg, "Enter GitHub Owner, Repository, and Token to delete.", true);
+            return;
+          }
+
+          const confirmed = confirm(`Delete "${entry.item.title}"?`);
+          if (!confirmed) return;
+
+          delBtn.disabled = true;
+          setMsg(manageMsg, `Deleting "${entry.item.title}"...`);
+
+          try {
+            const latest = await fetchDataJson(owner, repo, token);
+            const targetArr = latest.data[entry.bucket] || [];
+            const removed = targetArr.splice(entry.index, 1)[0];
+
+            await saveDataJson(
+              owner,
+              repo,
+              token,
+              latest.sha,
+              latest.data,
+              `Delete ${entry.label.toLowerCase()}: ${removed ? removed.title : entry.item.title}`
+            );
+
+            await loadPosts();
+            setMsg(manageMsg, `Deleted "${entry.item.title}".`);
+          } catch (err) {
+            setMsg(manageMsg, err.message || "Delete failed.", true);
+          } finally {
+            delBtn.disabled = false;
+          }
+        });
+
+        menu.appendChild(delBtn);
+        dotWrap.appendChild(dotBtn);
+        dotWrap.appendChild(menu);
+
+        row.appendChild(img);
+        row.appendChild(metaBox);
+        row.appendChild(dotWrap);
+        postList.appendChild(row);
+      });
+    }
+
+    async function loadPosts() {
+      const { owner, repo, token } = getRepoConfig();
+      if (!owner || !repo) {
+        setMsg(manageMsg, "Enter GitHub Owner and Repository.", true);
+        return;
+      }
+
+      refreshPostsBtn.disabled = true;
+      setMsg(manageMsg, "Loading posts...");
+
+      try {
+        const res = await fetchDataJson(owner, repo, token);
+        cachedSha = res.sha;
+        cachedData = res.data;
+        manageMsg.classList.add("hidden");
+        renderPostsList();
+      } catch (err) {
+        setMsg(manageMsg, err.message || "Could not load posts.", true);
+      } finally {
+        refreshPostsBtn.disabled = false;
+      }
+    }
+
+    manageSearch.addEventListener("input", renderPostsList);
+    refreshPostsBtn.addEventListener("click", loadPosts);
+
+    publishBtn.addEventListener("click", async () => {
+      const { owner, repo, token } = getRepoConfig();
       const category = document.getElementById("postCategory").value;
       const title = document.getElementById("postTitle").value.trim();
       const poster = document.getElementById("postPoster").value.trim();
@@ -260,32 +653,8 @@
       publishBtn.disabled = true;
       setMsg(modalMsg, "Publishing...");
 
-      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json`;
-      const headers = {
-        "Authorization": `Bearer ${token}`,
-        "Accept": "application/vnd.github+json",
-        "Content-Type": "application/json"
-      };
-
       try {
-        let sha = null;
-        let dataObj = { movies: [], apks: [], videos: [] };
-
-        const getRes = await fetch(apiUrl, { headers });
-        if (getRes.ok) {
-          const fileJson = await getRes.json();
-          sha = fileJson.sha;
-          const decoded = fromBase64Utf8(fileJson.content);
-          const parsed = JSON.parse(decoded);
-          dataObj = {
-            movies: Array.isArray(parsed.movies) ? parsed.movies : [],
-            apks: Array.isArray(parsed.apks) ? parsed.apks : [],
-            videos: Array.isArray(parsed.videos) ? parsed.videos : []
-          };
-        } else if (getRes.status !== 404) {
-          throw new Error(`Failed to read data.json (${getRes.status})`);
-        }
-
+        const latest = await fetchDataJson(owner, repo, token);
         const item = {
           title,
           poster,
@@ -294,28 +663,26 @@
         };
 
         if (category === "PostMovies") {
-          dataObj.movies.unshift(item);
+          latest.data.movies.unshift(item);
         } else if (category === "PostAPK") {
-          dataObj.apks.unshift(item);
+          latest.data.apks.unshift(item);
         } else {
-          dataObj.videos.unshift(item);
+          latest.data.videos.unshift(item);
         }
 
-        const payload = {
-          message: `${category}: ${title}`,
-          content: toBase64Utf8(JSON.stringify(dataObj, null, 2)),
-          ...(sha ? { sha } : {})
-        };
+        await saveDataJson(
+          owner,
+          repo,
+          token,
+          latest.sha,
+          latest.data,
+          `${category}: ${title}`
+        );
 
-        const putRes = await fetch(apiUrl, {
-          method: "PUT",
-          headers,
-          body: JSON.stringify(payload)
-        });
-
-        if (!putRes.ok) {
-          const errData = await putRes.json().catch(() => ({}));
-          throw new Error(errData.message || `Publish failed (${putRes.status})`);
+        cachedSha = null;
+        cachedData = latest.data;
+        if (!manageView.classList.contains("hidden")) {
+          renderPostsList();
         }
 
         document.getElementById("postTitle").value = "";

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <title>Workspace</title>
+  <style>
+    :root {
+      --bg: #090b0f;
+      --panel: #11151d;
+      --border: #232a38;
+      --text: #f3f5f8;
+      --muted: #94a0b2;
+      --accent: #ffffff;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 24px 16px 60px;
+    }
+    .box {
+      max-width: 540px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    h1 { font-size: 1.15rem; margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #0c0f15;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    button {
+      margin-top: 16px;
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .msg {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="box" id="lockScreen">
+    <h1>Access Code</h1>
+    <label for="passInput">Enter passcode</label>
+    <input type="password" id="passInput" autocomplete="off" />
+    <button type="button" id="unlockBtn">Continue</button>
+    <div class="msg err hidden" id="lockErr">Invalid code.</div>
+  </div>
+
+  <div class="box hidden" id="panelScreen">
+    <h1>Publish Item</h1>
+
+    <label for="ghOwner">GitHub Owner</label>
+    <input type="text" id="ghOwner" value="linkzoosite" />
+
+    <label for="ghRepo">GitHub Repository</label>
+    <input type="text" id="ghRepo" value="linkzoosite.github.io" />
+
+    <label for="ghToken">GitHub Token (session only)</label>
+    <input type="password" id="ghToken" placeholder="Paste fine-grained token..." autocomplete="off" />
+
+    <label for="itemType">Category</label>
+    <select id="itemType">
+      <option value="movie">Movie / Series</option>
+      <option value="apk">Android APK</option>
+    </select>
+
+    <label for="itemTitle">Title</label>
+    <input type="text" id="itemTitle" placeholder="e.g. Sample Movie (2026)" />
+
+    <label for="itemMeta">Meta Info</label>
+    <input type="text" id="itemMeta" placeholder="e.g. WEB-DL • Dual [Hindi-English] or v1.0 • F-Droid" />
+
+    <label for="itemImage">Poster / Icon URL</label>
+    <input type="url" id="itemImage" placeholder="https://..." />
+
+    <label for="itemUrl">Destination URL</label>
+    <input type="url" id="itemUrl" placeholder="https://..." />
+
+    <button type="button" id="publishBtn">Publish to data.json</button>
+    <div class="msg hidden" id="statusMsg"></div>
+  </div>
+
+  <script>
+    const SECRET_PASSCODE = "ChangeThisPasscode123";
+
+    const lockScreen = document.getElementById("lockScreen");
+    const panelScreen = document.getElementById("panelScreen");
+    const passInput = document.getElementById("passInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const lockErr = document.getElementById("lockErr");
+    const publishBtn = document.getElementById("publishBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    unlockBtn.addEventListener("click", () => {
+      if (passInput.value === SECRET_PASSCODE) {
+        lockScreen.classList.add("hidden");
+        panelScreen.classList.remove("hidden");
+        passInput.value = "";
+      } else {
+        lockErr.classList.remove("hidden");
+      }
+    });
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    function fromBase64Utf8(b64) {
+      const clean = b64.replace(/\n/g, "");
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function setStatus(text, isError = false) {
+      statusMsg.textContent = text;
+      statusMsg.className = "msg " + (isError ? "err" : "ok");
+      statusMsg.classList.remove("hidden");
+    }
+
+    publishBtn.addEventListener("click", async () => {
+      const owner = document.getElementById("ghOwner").value.trim();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const token = document.getElementById("ghToken").value.trim();
+      const type = document.getElementById("itemType").value;
+      const title = document.getElementById("itemTitle").value.trim();
+      const meta = document.getElementById("itemMeta").value.trim();
+      const image = document.getElementById("itemImage").value.trim();
+      const url = document.getElementById("itemUrl").value.trim();
+
+      if (!owner || !repo || !token || !title || !meta || !image || !url) {
+        setStatus("Please fill in all fields.", true);
+        return;
+      }
+
+      publishBtn.disabled = true;
+      setStatus("Publishing...");
+
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json`;
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      try {
+        let sha = null;
+        let dataObj = { movies: [], apks: [] };
+
+        const getRes = await fetch(apiUrl, { headers });
+        if (getRes.ok) {
+          const fileJson = await getRes.json();
+          sha = fileJson.sha;
+          const decoded = fromBase64Utf8(fileJson.content);
+          const parsed = JSON.parse(decoded);
+          dataObj = {
+            movies: Array.isArray(parsed.movies) ? parsed.movies : [],
+            apks: Array.isArray(parsed.apks) ? parsed.apks : []
+          };
+        } else if (getRes.status !== 404) {
+          throw new Error(`Failed to read data.json (${getRes.status})`);
+        }
+
+        const newItem = {
+          title,
+          meta,
+          image,
+          url,
+          addedAt: new Date().toISOString()
+        };
+
+        if (type === "movie") {
+          dataObj.movies.unshift(newItem);
+        } else {
+          dataObj.apks.unshift(newItem);
+        }
+
+        const payload = {
+          message: `Add ${type}: ${title}`,
+          content: toBase64Utf8(JSON.stringify(dataObj, null, 2)),
+          ...(sha ? { sha } : {})
+        };
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        if (!putRes.ok) {
+          const errData = await putRes.json().catch(() => ({}));
+          throw new Error(errData.message || `Publish failed (${putRes.status})`);
+        }
+
+        document.getElementById("itemTitle").value = "";
+        document.getElementById("itemMeta").value = "";
+        document.getElementById("itemImage").value = "";
+        document.getElementById("itemUrl").value = "";
+        setStatus("Published to data.json! GitHub Pages will update shortly.");
+      } catch (err) {
+        setStatus(err.message || "Unexpected error.", true);
+      } finally {
+        publishBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1239,6 +1239,56 @@
       };
     })();
   
+
+      window.lzUpdateSitemap = async function(locUrl) {
+        try {
+          if (!window.GH_OWNER || !window.GH_REPO || !window.GH_TOKEN) return;
+          const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/sitemap.xml`;
+          const today = new Date().toISOString().split("T")[0];
+          let sha = null;
+          let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>https://linkzoo.ownowl.app/</loc>\n    <lastmod>' + today + '</lastmod>\n  </url>\n</urlset>\n';
+
+          const getRes = await fetch(apiUrl, {
+            headers: {
+              "Authorization": `Bearer ${GH_TOKEN}`,
+              "Accept": "application/vnd.github+json"
+            }
+          });
+          if (getRes.ok) {
+            const meta = await getRes.json();
+            sha = meta.sha;
+            if (meta.content) {
+              const raw = decodeURIComponent(escape(atob(meta.content.replace(/\n/g, ""))));
+              if (raw.includes("<urlset")) xml = raw;
+            }
+          }
+
+          if (xml.includes("<loc>" + locUrl + "</loc>")) return;
+
+          const entry = '  <url>\n    <loc>' + locUrl + '</loc>\n    <lastmod>' + today + '</lastmod>\n  </url>\n';
+          const updated = xml.includes("</urlset>")
+            ? xml.replace("</urlset>", entry + "</urlset>")
+            : xml;
+
+          const b64 = btoa(unescape(encodeURIComponent(updated)));
+          await fetch(apiUrl, {
+            method: "PUT",
+            headers: {
+              "Authorization": `Bearer ${GH_TOKEN}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              message: "Auto-update sitemap.xml with " + locUrl,
+              content: b64,
+              ...(sha ? { sha } : {})
+            })
+          });
+        } catch (e) {
+          console.warn("Sitemap auto-update skipped:", e);
+        }
+      };
+  
 </script>
 </body>
 </html>

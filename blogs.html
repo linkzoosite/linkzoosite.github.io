@@ -4,64 +4,181 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blogs — LinkZoo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #182032;
-      --text: #eef2ff;
-      --muted: #9aa6c2;
-      --border: rgba(255,255,255,0.09);
-      --accent: #6366f1;
+      --bg: #090b0f;
+      --surface: #11151d;
+      --surface-2: #172033;
+      --text: #f3f5f8;
+      --muted: #94a0b2;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #ffffff;
+      --accent-soft: rgba(99, 102, 241, 0.16);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.65;
-      padding: 24px 16px 64px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      padding: 18px 14px 68px;
+      min-height: 100vh;
     }
     .wrap { max-width: 980px; margin: 0 auto; }
     header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
     }
-    .brand { font-size: 1.35rem; font-weight: 700; color: var(--text); text-decoration: none; }
-    .nav { display: flex; gap: 10px; flex-wrap: wrap; }
+    .brand {
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
     .nav a {
-      color: var(--muted); text-decoration: none; padding: 8px 14px; border-radius: 10px;
-      background: var(--surface); border: 1px solid var(--border); font-size: 0.9rem;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 8px 13px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
     }
-    .nav a:hover, .nav a.active { color: var(--text); border-color: var(--accent); }
+    .nav a:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .nav a.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
     .search-box {
-      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-size: 0.95rem; margin-bottom: 20px;
+      width: 100%;
+      padding: 13px 16px;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+      outline: none;
+      transition: border-color 0.16s ease;
     }
+    .search-box:focus { border-color: var(--accent); }
     .blog-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 18px;
     }
     .blog-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      overflow: hidden; display: flex; flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
-    .blog-poster { width: 100%; height: 170px; object-fit: cover; background: var(--surface-2); }
-    .blog-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-    .blog-title { font-size: 1.08rem; font-weight: 700; }
-    .blog-excerpt { color: var(--muted); font-size: 0.9rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .blog-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+    .blog-poster {
+      width: 100%;
+      height: 176px;
+      object-fit: cover;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .blog-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .blog-title {
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+    }
+    .blog-excerpt {
+      color: var(--muted);
+      font-size: 0.91rem;
+      line-height: 1.62;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
     .read-btn {
-      margin-top: auto; align-self: flex-start; text-decoration: none; color: #fff;
-      background: #6366f1; padding: 9px 15px; min-height: 36px; display: inline-flex;
-      align-items: center; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
+      margin-top: auto;
+      align-self: flex-start;
+      text-decoration: none;
+      color: #fff;
+      background: var(--accent);
+      padding: 9px 15px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: filter 0.16s ease;
     }
-    .read-btn:hover { background: #4f46e5; }
+    .read-btn:hover { filter: brightness(1.08); }
     .empty { color: var(--muted); padding: 28px 0; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <a class="brand" href="/">LinkZoo Blogs</a>
+      <a class="brand" href="/">
+        <span class="brand-dot"></span>
+        <span>LinkZoo Blogs</span>
+      </a>
       <nav class="nav">
         <a href="/">Home</a>
         <a href="/movies">Movies</a>

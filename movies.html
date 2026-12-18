@@ -65,25 +65,30 @@
     .footer-links a { color: var(--muted); text-decoration: none; }
     .footer-links a:hover { color: var(--text); text-decoration: underline; }
   </style>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="shortcut icon" href="/favicon.svg" />
-  <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=lz2" />
+  <link rel="shortcut icon" href="/favicon.svg?v=lz2" />
+  <link rel="apple-touch-icon" href="/favicon.svg?v=lz2" />
   <style id="lz-badge-style">
-  .lz-badge {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: #f8fafc;
-    color: #0b0e14;
-    font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-    font-weight: 800;
-    font-size: 1rem;
-    letter-spacing: -0.04em;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    user-select: none;
+  .lz-badge,
+  .logo-badge,
+  .brand-logo,
+  .brand-mark,
+  .site-logo {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 10px !important;
+    background: #f8fafc !important;
+    color: #0b0e14 !important;
+    font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif !important;
+    font-weight: 800 !important;
+    font-size: 1rem !important;
+    letter-spacing: -0.04em !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    user-select: none !important;
+    line-height: 1 !important;
   }
 </style>
 </head>
@@ -91,7 +96,7 @@
   <div class="wrap">
     <header class="topbar">
       <a href="/" class="brand-box">
-        <img class="logo-img" src="/favicon.svg" alt="MovieLink Logo" />
+        <img class="logo-img" src="/favicon.svg?v=lz2" alt="MovieLink Logo" />
         <div>
           <div class="brand-name">MovieLink by LinkZoo</div>
           <div class="brand-sub">Movies &amp; Series Directory</div>
@@ -132,7 +137,7 @@
       }
       gridEl.innerHTML = list.map(item => {
         const title = esc(item.title || "Untitled");
-        const poster = esc(item.poster || item.image || "/favicon.svg");
+        const poster = esc(item.poster || item.image || "/favicon.svg?v=lz2");
         const meta = esc(item.meta || "Featured");
         const href = esc(item.goto || item.url || "#");
         return `

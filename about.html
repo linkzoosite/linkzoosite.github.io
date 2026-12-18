@@ -99,6 +99,44 @@
     line-height: 1 !important;
   }
 </style>
+  <style id="lz-footer-style">
+  .lz-mini-footer {
+    width: 100%;
+    max-width: 980px;
+    margin: 36px auto 0;
+    padding: 14px 4px 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 0.78rem;
+    color: #8b9bb4;
+  }
+  .lz-mini-footer .lz-brand-mini {
+    font-weight: 600;
+    color: #9aa7c4;
+    white-space: nowrap;
+  }
+  .lz-mini-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .lz-mini-links a {
+    color: #8b9bb4;
+    text-decoration: none;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    transition: color 0.15s ease;
+  }
+  .lz-mini-links a:hover {
+    color: #f1f5f9;
+  }
+</style>
 </head>
 <body>
   <article class="article">
@@ -128,5 +166,17 @@
       <a class="pill-btn" href="/">Back to LinkZoo</a>
     </div>
   </article>
+  <footer class="lz-mini-footer" aria-label="Footer navigation">
+  <span class="lz-brand-mini">LinkZoo</span>
+  <nav class="lz-mini-links">
+    <a href="/">Home</a>
+    <a href="/movies">Movies</a>
+    <a href="/apks">APKs</a>
+    <a href="/blogs.html">Blogs</a>
+    <a href="/about">About</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
+  </nav>
+</footer>
 </body>
 </html>

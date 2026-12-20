@@ -304,6 +304,7 @@
   <script>
     const grid = document.getElementById("blogGrid");
     const search = document.getElementById("blogSearch");
+    const FALLBACK_IMG = "https://i.ibb.co.com/YTYhyc7F/images-2.png";
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, m => ({
@@ -318,9 +319,10 @@
       }
       grid.innerHTML = items.map((b, i) => {
         const href = b.goto || ("blog/" + (b.slug || i) + ".html");
+        const imgSrc = (b.poster && String(b.poster).trim()) ? String(b.poster).trim() : FALLBACK_IMG;
         return `
           <article class="blog-card">
-            ${b.poster ? `<img class="blog-poster" src="${esc(b.poster)}" alt="${esc(b.title || "")}" loading="lazy" />` : ""}
+            <img class="blog-poster" src="${esc(imgSrc)}" alt="${esc(b.title || "Blog post")}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
             <div class="blog-body">
               <h2 class="blog-title">${esc(b.title || "Untitled")}</h2>
               <p class="blog-excerpt">${esc(b.content || "")}</p>

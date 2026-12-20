@@ -66,12 +66,12 @@
       margin-bottom: 24px;
     }
     .brand-link {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       text-decoration: none;
       color: var(--text);
-      min-width: 0;
+      margin-right: auto;
     }
     .lz-badge {
       width: 38px;
@@ -259,10 +259,9 @@
       <h1>{{PAGE_TITLE}}</h1>
       <div class="meta">Published: {{DATE_HUMAN}}</div>
       <div class="divider"></div>
-      {{POSTER_IMG}}
+      <img class="poster" src="{{POSTER_SRC_OR_FALLBACK}}" alt="{{PAGE_TITLE}}" loading="lazy" onerror="this.onerror=null;this.src='https://i.ibb.co.com/YTYhyc7F/images-2.png';" />
       <div class="content">{{CONTENT}}</div>
-      <div class="divider"></div>
-      <a class="back-btn" href="/blogs.html">← Back to Blogs</a>
+      
     </article>
 
     <footer class="lz-mini-footer" aria-label="Footer navigation">
